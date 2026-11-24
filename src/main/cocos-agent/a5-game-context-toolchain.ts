@@ -43,7 +43,8 @@ export type A5ToolchainDeps = {
 
 /**
  * Keeps one a5-game-context on the machine: the npm global install. Each launch it checks that copy against the one
- * this app ships and, when it is missing or older, installs the bundled folder with npm (offline, never downgrading).
+ * this app ships and, when it is missing or older, installs the bundled folder with npm (offline). Windows runs the
+ * bundled copy itself and pins the global one to that version, downgrading a newer one too.
  */
 export class A5GameContextToolchain {
   private status: A5ToolchainStatus
@@ -140,7 +141,7 @@ export class A5GameContextToolchain {
       run: this.deps.run
     })
     this.probe = probe
-    let state = deriveToolchainState(probe, this.bundledVersion)
+    let state = deriveToolchainState(probe, this.bundledVersion, this.deps.platform)
     const failure =
       settings.failure?.bundledVersion === this.bundledVersion && needsInstall(state)
         ? { code: settings.failure.code, detail: settings.failure.detail }
@@ -157,7 +158,7 @@ export class A5GameContextToolchain {
       npmPrefix: probe.prefix,
       nodeVersion: probe.nodeVersion,
       sdkRegistered: probe.sdkRegistered,
-      usingBundled: state !== 'ready',
+      usingBundled: this.deps.platform === 'win32' || state !== 'ready',
       autoInstall: settings.autoInstall,
       shadowedBy: probe.shadowedBy,
       otherCopies: probe.otherCopies,
@@ -193,7 +194,7 @@ export class A5GameContextToolchain {
     if (!probe?.npm || !folder || !bundledVersion) {
       return
     }
-    const state = deriveToolchainState(probe, bundledVersion)
+    const state = deriveToolchainState(probe, bundledVersion, this.deps.platform)
     if (!reinstallBundled && !needsInstall(state)) {
       return
     }
@@ -302,15 +303,13 @@ export class A5GameContextToolchain {
 
   /** The program cocos-agent runs for the global copy once it is ready; null keeps the bundled one. */
   async launcher(): Promise<string | null> {
-    await this.work
-    const probe = this.probe
-    if (this.status.state !== 'ready' || !probe?.packageDir || !probe.prefix) {
+    // Why: opening a project on Windows must not wait for the launch sync's npm install, which takes minutes there.
+    if (this.deps.platform === 'win32') {
       return null
     }
-    if (this.deps.platform === 'win32') {
-      return path.join(probe.prefix, 'a5-game-context.cmd')
-    }
-    if (!probe.node) {
+    await this.work
+    const probe = this.probe
+    if (this.status.state !== 'ready' || !probe?.packageDir || !probe.prefix || !probe.node) {
       return null
     }
     const launcher = path.join(this.deps.userData, 'cocos-editor-runtime', 'a5-game-context-global')

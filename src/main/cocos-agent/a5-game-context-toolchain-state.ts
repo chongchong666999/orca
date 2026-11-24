@@ -48,13 +48,18 @@ export function compareVersions(a: string, b: string): number {
 /** The state a probe puts the global copy in against the bundled version (`failed` aside). */
 export function deriveToolchainState(
   probe: Pick<ToolchainProbe, 'npm' | 'globalVersion' | 'cocosCliPath' | 'sdkRegistered'>,
-  bundledVersion: string
+  bundledVersion: string,
+  platform: NodeJS.Platform
 ): A5ToolchainState {
   if (!probe.npm) {
     return 'no-npm'
   }
   if (!probe.globalVersion) {
     return 'missing'
+  }
+  // Why: Windows editors run the bundled copy, so terminals are kept on that version even when theirs is newer.
+  if (platform === 'win32' && probe.globalVersion !== bundledVersion) {
+    return 'outdated'
   }
   if (versionParts(probe.globalVersion)[0] !== versionParts(bundledVersion)[0]) {
     return 'incompatible'
