@@ -36,6 +36,8 @@ export function setupGuestShortcutForwarding(args: {
   resolveWorkspaceId?: (browserTabId: string) => string | null
   /** False for plugin frames (see GuestShortcutForwardContext). */
   browserPage?: boolean
+  /** Whether the guest shows a Cocos Creator editor page (see GuestShortcutForwardContext). */
+  creatorEditorPage?: () => boolean
 }): () => void {
   const {
     browserTabId: browserTabIdSource,
@@ -47,7 +49,8 @@ export function setupGuestShortcutForwarding(args: {
     getKeybindings,
     resolveWorktreeId,
     resolveWorkspaceId,
-    browserPage
+    browserPage,
+    creatorEditorPage
   } = args
   let ctrlTabSwitching = false
   const doubleTapDetector = new ModifierDoubleTapDetector()
@@ -69,7 +72,8 @@ export function setupGuestShortcutForwarding(args: {
         direction
       })
     },
-    browserPage
+    browserPage,
+    creatorEditorPage
   })
   const fixedContext =
     typeof browserTabIdSource === 'string' ? makeForwardContext(browserTabIdSource) : null

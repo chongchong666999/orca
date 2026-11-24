@@ -10,8 +10,17 @@ export function setupGrabShortcutForwarding(args: {
   resolveRenderer: ResolveRenderer
   hasActiveGrabOp: (browserTabId: string) => boolean
   getKeybindings?: () => KeybindingOverrides | undefined
+  /** Whether the guest shows a Cocos Creator editor page, whose Copy is Creator's. */
+  creatorEditorPage?: () => boolean
 }): () => void {
-  const { browserTabId, guest, resolveRenderer, hasActiveGrabOp, getKeybindings } = args
+  const {
+    browserTabId,
+    guest,
+    resolveRenderer,
+    hasActiveGrabOp,
+    getKeybindings,
+    creatorEditorPage
+  } = args
   const handler = (event: Electron.Event, input: Electron.Input): void => {
     // Agent-injected keys must not trigger Orca actions (#20595).
     if (isAgentInjectingInput(guest)) {
@@ -42,7 +51,13 @@ export function setupGrabShortcutForwarding(args: {
     if (
       // Repeating a toggle would flicker the picker.
       input.isAutoRepeat ||
-      !keybindingMatchesAction('browser.grabElement', input, process.platform, getKeybindings?.())
+      !keybindingMatchesAction(
+        'browser.grabElement',
+        input,
+        process.platform,
+        getKeybindings?.()
+      ) ||
+      creatorEditorPage?.() === true
     ) {
       return
     }

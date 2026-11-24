@@ -7,6 +7,16 @@ import { setupGuestMouseWheelZoomForwarding } from '../input/browser-guest-wheel
 import { setupGuestShortcutForwarding } from '../input/shortcuts/browser-guest-shortcut-forwarding'
 import { setupGuestTargetUrlForwarding } from '../input/browser-guest-target-url'
 import { BrowserManagerGrab } from './grab/browser-manager-grab'
+import { isCocosEditorPageUrl } from '../../../../shared/cocos-agent/cocos-editor-page-url'
+
+/** Whether `guest` shows a Cocos Creator editor page now (it can navigate). */
+function showsCreatorEditor(guest: Electron.WebContents): boolean {
+  try {
+    return !guest.isDestroyed() && isCocosEditorPageUrl(guest.getURL())
+  } catch {
+    return false
+  }
+}
 
 export abstract class BrowserManagerBindings extends BrowserManagerGrab {
   protected setupContextMenu(browserTabId: string, guest: Electron.WebContents): void {
@@ -35,7 +45,8 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
         resolveRenderer: (tabId) =>
           resolveRendererWebContents(this.rendererWebContentsIdByTabId, tabId),
         hasActiveGrabOp: (tabId) => this.hasActiveGrabOp(tabId),
-        getKeybindings: () => this.settingsResolver?.().keybindings
+        getKeybindings: () => this.settingsResolver?.().keybindings,
+        creatorEditorPage: () => showsCreatorEditor(guest)
       })
     )
   }
@@ -59,7 +70,8 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
         isMobileEmulatorEnabled: () => this.settingsResolver?.().mobileEmulatorEnabled !== false,
         getKeybindings: () => this.settingsResolver?.().keybindings,
         resolveWorktreeId: (tabId) => this.worktreeIdByTabId.get(tabId) ?? null,
-        resolveWorkspaceId: (tabId) => this.workspaceIdByPageId.get(tabId) ?? null
+        resolveWorkspaceId: (tabId) => this.workspaceIdByPageId.get(tabId) ?? null,
+        creatorEditorPage: () => showsCreatorEditor(guest)
       })
     )
   }

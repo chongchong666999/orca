@@ -12,6 +12,7 @@ import type { BrowserPageTabShortcut } from '../../../../../shared/browser/guest
 import type { ResolveRenderer } from '../../browser-guest-renderer-target'
 import { matchesGuestTabShortcut } from './browser-guest-tab-shortcut'
 import { textInputOwnsComposition } from '../../../../../shared/keybindings/text-input-shortcut-policy'
+import { isCreatorEditorKey } from '../../../../../shared/cocos-agent/creator-editor-keys'
 
 export type ShouldForwardDictationShortcut = () => boolean
 export type IsMobileEmulatorEnabled = () => boolean
@@ -35,6 +36,8 @@ export type GuestShortcutForwardContext = {
   /** False for plugin frames: no address bar, history, find or page zoom, so zoom and the
    *  sidebar chords go to Orca, and Close closes the active tab rather than a browser source. */
   browserPage?: boolean
+  /** Whether the page is a Cocos Creator editor (cocos-agent's editor tab). */
+  creatorEditorPage?: () => boolean
 }
 
 export function forwardGuestShortcutInput(
@@ -55,6 +58,14 @@ export function forwardGuestShortcutInput(
     forwardBrowserPageZoom
   } = ctx
   const page = ctx.browserPage !== false
+  // Why: an editor tab is Cocos Creator, so the chords Creator binds act in its page as they do in Creator.
+  if (
+    input.doubleTapModifier === undefined &&
+    ctx.creatorEditorPage?.() === true &&
+    isCreatorEditorKey(input, process.platform)
+  ) {
+    return false
+  }
   const keybindings = getKeybindings?.()
   // An IME composition keeps the key, as in the main window.
   const forwardsDictation =

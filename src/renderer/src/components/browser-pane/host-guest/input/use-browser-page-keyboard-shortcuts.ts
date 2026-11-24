@@ -21,7 +21,8 @@ export function useBrowserPageKeyboardShortcuts({
   reloadWebviewOrRecoverGuest,
   startGrabIntent,
   handleGrabActionShortcut,
-  grabIsInteractive
+  grabIsInteractive,
+  creatorEditorPage
 }: {
   browserTabId: string
   workspaceId: string
@@ -35,6 +36,8 @@ export function useBrowserPageKeyboardShortcuts({
   startGrabIntent: (intent: GrabIntent) => void
   handleGrabActionShortcut: (key: 'c' | 's') => void
   grabIsInteractive: boolean
+  /** A Cocos Creator editor page: its Copy is Creator's, never the grab picker. */
+  creatorEditorPage: boolean
 }): void {
   const keybindings = useAppStore((state) => state.keybindings)
 
@@ -72,6 +75,7 @@ export function useBrowserPageKeyboardShortcuts({
           : null
       if (
         intent === null ||
+        (intent === 'copy' && creatorEditorPage) ||
         // Why: startGrabIntent toggles, so a held chord would flicker the picker on and off.
         e.repeat ||
         // Why: don't start the in-guest picker behind an open markup overlay (matches the disabled toolbar buttons).
@@ -87,7 +91,14 @@ export function useBrowserPageKeyboardShortcuts({
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [chromeShortcutScope, keybindings, markupIsActive, startGrabIntent, workspaceId])
+  }, [
+    chromeShortcutScope,
+    creatorEditorPage,
+    keybindings,
+    markupIsActive,
+    startGrabIntent,
+    workspaceId
+  ])
 
   // Why: a focused guest keeps its key events; main forwards the grab/annotate chords back with their intent.
   useEffect(() => {

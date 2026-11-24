@@ -8,6 +8,7 @@ import '../../../../../shared/orca-profiles/constants'
 import { ORCA_BROWSER_BLANK_URL } from '../../../../../shared/browser/browser-blank-page'
 import { normalizeExternalBrowserUrl } from '../../../../../shared/browser/navigation/browser-url'
 import { getLiveBrowserUrl } from '../describe-page/live-browser-url-registry'
+import { isCocosEditorPageUrl } from '../../../../../shared/cocos-agent/cocos-editor-page-url'
 import { getBrowserViewportPreset } from '../../../../../shared/browser/guest-lifecycle/browser-viewport-presets'
 import {
   ensureBrowserPageViewport,
@@ -269,7 +270,8 @@ export function BrowserPagePane({
     reloadWebviewOrRecoverGuest: reload.reloadWebviewOrRecoverGuest,
     startGrabIntent: grabAnnotations.startGrabIntent,
     handleGrabActionShortcut: grabAnnotations.handleGrabActionShortcut,
-    grabIsInteractive: grab.state !== 'idle' && grab.state !== 'error'
+    grabIsInteractive: grab.state !== 'idle' && grab.state !== 'error',
+    creatorEditorPage: isCocosEditorPageUrl(getLiveBrowserUrl(browserTab.id) ?? browserTab.url)
   })
 
   // Why: a blank tab reads as 'about:blank' or the resolved data: URL, so match both to keep the "New Browser Tab" overlay visible.
