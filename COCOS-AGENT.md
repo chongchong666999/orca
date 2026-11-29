@@ -66,7 +66,7 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/renderer/src/app-shell/startup/use-onboarding-and-feature-tips.ts` | 挂点 | Cocos 桌面跳过上游 CLI 安装引导 | 仅在 Cocos 产品构建中跳过这条引导 |
 | `src/renderer/src/assets/main.css` | 品牌 | 标题区跟随侧栏宽度，产品名过窄时省略 | 沿用上游布局和样式 token，保留标题收缩 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx` | 挂点 | import + const Toolbar 组件替换：Cocos 编辑器页不渲染浏览器工具栏（4 行） | 保留上游改动，重新加上 Toolbar 常量并把标签改回 <Toolbar |
-| `src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx` | 挂点 | import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住（19 行） | 保留上游改动，重新加上两个 hook、两处早退和末尾的覆盖层 |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx` | 挂点 | import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住，灰屏带上标签以便久不消失时提供重新打开（24 行） | 保留上游改动，重新加上两个 hook、两处早退和末尾的覆盖层 |
 | `src/renderer/src/components/browser-pane/describe-page/browser-page-types.ts` | 挂点 | 提交 Cocos 页内地址时可保留加载状态 | 如上游已有对应选项则复用 |
 | `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts` | 挂点 | 同一个 Cocos 编辑器的页内文档切换保留当前加载状态 | 不改变普通浏览器导航，跟随上游加载所有权逻辑 |
 | `src/renderer/src/components/onboarding/landing/Landing.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |

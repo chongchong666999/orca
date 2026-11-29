@@ -166,7 +166,7 @@
     {
       "path": "src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx",
       "kind": "hook",
-      "change": "import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住（19 行）",
+      "change": "import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住，灰屏带上标签以便久不消失时提供重新打开（24 行）",
       "onConflict": "保留上游改动，重新加上两个 hook、两处早退和末尾的覆盖层"
     },
     {
