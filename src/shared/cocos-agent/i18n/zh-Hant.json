@@ -41,6 +41,11 @@
     "suspended": "此編輯器已暫停以釋放記憶體。",
     "resuming": "正在恢復編輯器…",
     "resume": "恢復 Cocos Creator",
+    "stalled": {
+      "message": "Cocos Creator 開啟的時間比平常久。",
+      "reopen": "重新開啟",
+      "reopening": "正在重新開啟…"
+    },
     "retryAiConnection": "重試連線",
     "close": {
       "cancel": "取消",

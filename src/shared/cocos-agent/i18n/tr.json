@@ -41,6 +41,11 @@
     "suspended": "Bu düzenleyici bellek boşaltmak için duraklatıldı.",
     "resuming": "Düzenleyici devam ettiriliyor…",
     "resume": "Cocos Creator’ı devam ettir",
+    "stalled": {
+      "message": "Cocos Creator her zamankinden uzun sürede açılıyor.",
+      "reopen": "Yeniden aç",
+      "reopening": "Yeniden açılıyor…"
+    },
     "retryAiConnection": "Bağlantıyı yeniden dene",
     "close": {
       "cancel": "İptal",

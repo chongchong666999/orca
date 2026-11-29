@@ -242,7 +242,13 @@ export default function BrowserPane({
           )}
         </SshRoutedBrowserPageGate>
       ) : null}
-      {cocosCovered ? <CocosEditorStartingView className="absolute inset-0 z-10" /> : null}
+      {cocosCovered ? (
+        <CocosEditorStartingView
+          className="absolute inset-0 z-10"
+          worktreeId={browserTab.worktreeId}
+          tabId={browserTab.id}
+        />
+      ) : null}
     </div>
   )
 }

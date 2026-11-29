@@ -18,6 +18,7 @@ import {
   reportCocosEditorCloseFailure
 } from './cocos-editor-close'
 import { stopAppStartedEditorsOnQuit } from './cocos-editor-quit'
+import { traceCocosEditorEviction, traceCocosEditorOpen } from './cocos-editor-open-trace'
 import { stopAllCocosServices } from './cocos-editor-hand-off'
 import { listCocosRunningServices } from './cocos-editor-running-services'
 import { cocosEditorService, onCocosEditorEvicted } from './cocos-editor-service-instance'
@@ -49,6 +50,7 @@ export function registerCocosAgentIpc(): void {
     .then(refreshMcpLauncher)
   unsubscribeEvictions?.()
   unsubscribeEvictions = onCocosEditorEvicted((record) => {
+    traceCocosEditorEviction(record)
     for (const window of BrowserWindow.getAllWindows()) {
       if (!window.isDestroyed()) {
         window.webContents.send(COCOS_AGENT_IPC.editorEvicted, record)
@@ -129,7 +131,10 @@ export function registerCocosAgentIpc(): void {
       if (document !== undefined && typeof document !== 'string') {
         return { ok: false, code: 'invalid-document', message: 'document must be a string' }
       }
-      return cocosEditorService.open(projectPath, document)
+      return traceCocosEditorOpen(
+        () => cocosEditorService.open(projectPath, document),
+        document !== undefined
+      )
     }
   )
   ipcMain.handle(

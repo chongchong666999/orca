@@ -1,7 +1,7 @@
 import type { CocosEditorRecord } from '../../../shared/cocos-agent/cocos-editor-types'
 import { destroyWorkspaceWebviews } from '@/store/slices/browser/cleanup/browser-webview-cleanup'
+import { joinCocosEditorOpen } from './cocos-editor-openings'
 import {
-  beginCocosEditorStart,
   isCocosEditorHandedBack,
   isCocosEditorSuspended,
   markCocosEditorLive,
@@ -29,8 +29,6 @@ const EDITOR_TAB_TITLE = cocosText('editor.tab.title', 'Cocos Creator')
 
 /** The browser tab this app session opened for each workspace's editor. */
 const editorTabIdByWorkspace = new Map<string, string>()
-/** Opens in flight, so the automatic first surface and + menu clicks share one editor tab. */
-const openingByWorkspace = new Map<string, Promise<CocosEditorTabOutcome>>()
 
 /** `abandoned`: the workspace stopped resolving to the same local folder while the editor started. */
 export type CocosEditorTabOutcome =
@@ -129,18 +127,9 @@ export function openCocosEditorTab(
   projectPath: string,
   options: OpenCocosEditorTabOptions = {}
 ): Promise<CocosEditorTabOutcome> {
-  const key = `${worktreeId}\0${projectPath}`
-  const pending = openingByWorkspace.get(key)
-  if (pending) {
-    return pending
-  }
-  const ended = beginCocosEditorStart(worktreeId)
-  const opening = startEditorTab(worktreeId, projectPath, options).finally(() => {
-    openingByWorkspace.delete(key)
-    ended()
-  })
-  openingByWorkspace.set(key, opening)
-  return opening
+  return joinCocosEditorOpen(worktreeId, projectPath, (isCancelled) =>
+    startEditorTab(worktreeId, projectPath, options, isCancelled)
+  )
 }
 
 function isFocusedBrowserTab(state: AppState, worktreeId: string, tabId: string): boolean {
@@ -154,7 +143,8 @@ function isFocusedBrowserTab(state: AppState, worktreeId: string, tabId: string)
 async function startEditorTab(
   worktreeId: string,
   projectPath: string,
-  options: OpenCocosEditorTabOptions
+  options: OpenCocosEditorTabOptions,
+  isCancelled: () => boolean
 ): Promise<CocosEditorTabOutcome> {
   const api = cocosAgentApi()
   if (!api) {
@@ -183,7 +173,11 @@ async function startEditorTab(
       message: error instanceof Error ? error.message : String(error)
     }))
   const state = useAppStore.getState()
-  if (localCocosWorkspacePath(state, worktreeId, options.executionHostId) !== projectPath) {
+  // Why: a reopen from the stalled screen replaced this open; its late answer must not touch the tab.
+  if (
+    isCancelled() ||
+    localCocosWorkspacePath(state, worktreeId, options.executionHostId) !== projectPath
+  ) {
     return { kind: 'abandoned' }
   }
   if (!result.ok) {

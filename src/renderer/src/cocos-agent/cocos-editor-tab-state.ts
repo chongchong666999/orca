@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
 import { editorIdentity } from './cocos-editor-page-identity'
 import { cocosAgentApi } from './cocos-workspace-project'
 
@@ -8,6 +9,8 @@ const evictedIdentities = new Set<string>()
 const liveIdentities = new Set<string>()
 /** Opens and restorations in flight, by workspace. */
 const startsByWorktree = new Map<string, number>()
+/** Bumped when a workspace's starts are abandoned, so their late ends cannot end a newer start. */
+const startGenerationByWorktree = new Map<string, number>()
 /** Workspaces with an open or restoration that finished, whatever its outcome. */
 const settledWorktrees = new Set<string>()
 const listeners = new Set<() => void>()
@@ -38,6 +41,7 @@ export function setCocosEditorSuspended(tabId: string, suspended: boolean): void
   } else {
     suspendedTabs.delete(tabId)
   }
+  recordRendererCrashBreadcrumb('cocos_editor_tab_suspended', { suspended })
   notify()
 }
 
@@ -85,11 +89,12 @@ export function markCocosEditorLive(identity: string): void {
 
 /** Marks an open of the workspace's editor in flight; the returned function ends it. */
 export function beginCocosEditorStart(worktreeId: string): () => void {
+  const generation = startGenerationByWorktree.get(worktreeId) ?? 0
   startsByWorktree.set(worktreeId, (startsByWorktree.get(worktreeId) ?? 0) + 1)
   notify()
   let ended = false
   return () => {
-    if (ended) {
+    if (ended || (startGenerationByWorktree.get(worktreeId) ?? 0) !== generation) {
       return
     }
     ended = true
@@ -101,6 +106,35 @@ export function beginCocosEditorStart(worktreeId: string): () => void {
     }
     settledWorktrees.add(worktreeId)
     notify()
+  }
+}
+
+/** Drops the workspace's opens and restorations still in flight; the number dropped. */
+export function abandonCocosEditorStarts(worktreeId: string): number {
+  const abandoned = startsByWorktree.get(worktreeId) ?? 0
+  startGenerationByWorktree.set(worktreeId, (startGenerationByWorktree.get(worktreeId) ?? 0) + 1)
+  startsByWorktree.delete(worktreeId)
+  settledWorktrees.add(worktreeId)
+  notify()
+  return abandoned
+}
+
+/** What decides an editor tab's view, for the diagnostics of a screen that stays up. */
+export function describeCocosEditorTab(
+  tabId: string,
+  worktreeId: string,
+  page: { url: string; loading: boolean } | null
+): Record<string, string | number | boolean> {
+  const identity = page ? editorIdentity(page.url, true) : null
+  return {
+    view: cocosEditorTabView(tabId, worktreeId, page),
+    suspended: suspendedTabs.has(tabId),
+    startsInFlight: startsByWorktree.get(worktreeId) ?? 0,
+    settled: settledWorktrees.has(worktreeId),
+    editorPage: identity !== null,
+    live: identity !== null && liveIdentities.has(identity),
+    evicted: identity !== null && evictedIdentities.has(identity),
+    pageLoading: page?.loading ?? false
   }
 }
 

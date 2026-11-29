@@ -41,6 +41,11 @@
     "suspended": "メモリを解放するため、このエディターを一時停止しました。",
     "resuming": "エディターを再開しています…",
     "resume": "Cocos Creator を再開",
+    "stalled": {
+      "message": "Cocos Creator を開くのにいつもより時間がかかっています。",
+      "reopen": "開き直す",
+      "reopening": "開き直しています…"
+    },
     "retryAiConnection": "接続を再試行",
     "close": {
       "cancel": "キャンセル",

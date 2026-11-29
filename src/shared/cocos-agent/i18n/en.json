@@ -27,6 +27,11 @@
     "suspended": "This editor was paused to free memory.",
     "resuming": "Resuming editor…",
     "resume": "Resume Cocos Creator",
+    "stalled": {
+      "message": "Cocos Creator is taking longer than usual to open.",
+      "reopen": "Reopen",
+      "reopening": "Reopening…"
+    },
     "retryAiConnection": "Retry connection",
     "close": {
       "cancel": "Cancel",

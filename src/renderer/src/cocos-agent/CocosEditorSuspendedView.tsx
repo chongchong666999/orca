@@ -2,41 +2,9 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { CocosEditorStartingView } from './CocosEditorStartingView'
 import { cocosText } from './cocos-text'
-import { useAppStore } from '@/store'
-import { localCocosWorkspacePath } from './cocos-workspace-project'
-import { openCocosEditorTab } from './cocos-editor-tabs'
-import { isCocosEditorSuspended, useCocosEditorHandedBack } from './cocos-editor-tab-state'
+import { resumeSuspendedCocosEditor } from './cocos-editor-resume'
+import { useCocosEditorHandedBack } from './cocos-editor-tab-state'
 import { withBusyFlag } from './with-busy-flag'
-
-async function resumeSuspendedEditor(worktreeId: string, tabId: string): Promise<string | null> {
-  const projectPath = localCocosWorkspacePath(useAppStore.getState(), worktreeId)
-  if (!projectPath) {
-    return cocosText(
-      'editor.errors.localWorkspace',
-      'Could not resolve the local project for this editor.'
-    )
-  }
-  try {
-    const options = { focus: 'unchanged', replacing: [tabId] } as const
-    let outcome = await openCocosEditorTab(worktreeId, projectPath, options)
-    if (
-      outcome.kind === 'abandoned' &&
-      isCocosEditorSuspended(tabId) &&
-      localCocosWorkspacePath(useAppStore.getState(), worktreeId) === projectPath &&
-      useAppStore.getState().browserTabsByWorktree[worktreeId]?.some((tab) => tab.id === tabId)
-    ) {
-      outcome = await openCocosEditorTab(worktreeId, projectPath, options)
-    }
-    if (outcome.kind !== 'opened') {
-      return outcome.kind === 'failed'
-        ? outcome.message
-        : cocosText('editor.errors.reopen', 'Could not reopen the Cocos Creator editor')
-    }
-    return null
-  } catch (cause) {
-    return cause instanceof Error ? cause.message : String(cause)
-  }
-}
 
 /** `stopped`: a tab restored from an earlier session whose editor this session could not open. */
 export function CocosEditorSuspendedView({
@@ -55,10 +23,12 @@ export function CocosEditorSuspendedView({
   const handedBack = useCocosEditorHandedBack(worktreeId)
   const resume = (): void => {
     setError(null)
-    void withBusyFlag(setPending, () => resumeSuspendedEditor(worktreeId, tabId)).then(setError)
+    void withBusyFlag(setPending, () => resumeSuspendedCocosEditor(worktreeId, tabId)).then(
+      setError
+    )
   }
   if (starting) {
-    return <CocosEditorStartingView />
+    return <CocosEditorStartingView worktreeId={worktreeId} tabId={tabId} />
   }
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col items-center justify-center gap-3 bg-background text-foreground">

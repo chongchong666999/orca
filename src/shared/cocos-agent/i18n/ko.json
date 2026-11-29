@@ -41,6 +41,11 @@
     "suspended": "메모리를 확보하기 위해 이 편집기를 일시 중지했습니다.",
     "resuming": "편집기를 재개하는 중…",
     "resume": "Cocos Creator 재개",
+    "stalled": {
+      "message": "Cocos Creator를 여는 데 평소보다 오래 걸리고 있습니다.",
+      "reopen": "다시 열기",
+      "reopening": "다시 여는 중…"
+    },
     "retryAiConnection": "연결 다시 시도",
     "close": {
       "cancel": "취소",

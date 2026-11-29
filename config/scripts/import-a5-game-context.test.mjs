@@ -89,6 +89,36 @@ describe('importA5GameContext', () => {
       importA5GameContext({ lock: { ...lock, version: '3.8.271' }, tarball, targetDir })
     ).toThrow('lock pins 3.8.271')
   })
+
+  it('strips dev-only scripts.prepare while keeping scripts.postinstall', () => {
+    const srcDir = path.join(work, 'src-prepare', 'package')
+    for (const entry of requiredPackageEntries({ target: 'darwin-arm64' })) {
+      mkdirSync(path.dirname(path.join(srcDir, entry)), { recursive: true })
+      writeFileSync(path.join(srcDir, entry), '')
+    }
+    writeFileSync(
+      path.join(srcDir, 'package.json'),
+      JSON.stringify({
+        version: '3.8.270',
+        scripts: {
+          prepare: 'node scripts/install-git-hooks.mjs --quiet',
+          postinstall: 'node scripts/install-cocos-cli-bin.cjs'
+        }
+      })
+    )
+    const tgz = path.join(work, 'a5-prepare.tgz')
+    execFileSync('tar', ['-czf', tgz, '-C', path.join(work, 'src-prepare'), 'package'])
+    const tgzLock = {
+      version: '3.8.270',
+      target: 'darwin-arm64',
+      sha256: createHash('sha256').update(readFileSync(tgz)).digest('hex')
+    }
+    const targetDir = path.join(work, 'resources-prepare', 'a5-game-context')
+    expect(importA5GameContext({ lock: tgzLock, tarball: tgz, targetDir })).toBe('imported')
+    const manifest = JSON.parse(readFileSync(path.join(targetDir, 'package.json'), 'utf8'))
+    expect(manifest.scripts.prepare).toBeUndefined()
+    expect(manifest.scripts.postinstall).toBe('node scripts/install-cocos-cli-bin.cjs')
+  })
 })
 
 describe('readA5GameContextLock', () => {

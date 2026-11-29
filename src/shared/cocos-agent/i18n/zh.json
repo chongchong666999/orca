@@ -42,6 +42,11 @@
     "suspended": "此编辑器已暂停以释放内存。",
     "resuming": "正在恢复编辑器…",
     "resume": "恢复 Cocos Creator",
+    "stalled": {
+      "message": "Cocos Creator 打开的时间比平时长。",
+      "reopen": "重新打开",
+      "reopening": "正在重新打开…"
+    },
     "retryAiConnection": "重试连接",
     "close": {
       "cancel": "取消",

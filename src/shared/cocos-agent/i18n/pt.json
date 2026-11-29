@@ -26,6 +26,11 @@
     "suspended": "Este editor foi pausado para liberar memória.",
     "resuming": "Retomando o editor…",
     "resume": "Retomar o Cocos Creator",
+    "stalled": {
+      "message": "O Cocos Creator está demorando mais do que o normal para abrir.",
+      "reopen": "Reabrir",
+      "reopening": "Reabrindo…"
+    },
     "retryAiConnection": "Tentar conectar novamente",
     "close": {
       "cancel": "Cancelar",

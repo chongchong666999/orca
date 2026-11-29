@@ -1,10 +1,20 @@
 import creatorLogoUrl from '../../../../resources/cocos-agent/creator-logo-with-text.png?url'
 import { cn } from '@/lib/class-names'
 import { cocosText } from './cocos-text'
+import { CocosEditorStallNotice } from './CocosEditorStallNotice'
 
 // Why: the editor page opens on this same screen (GitNexus editor-web index.html); matching its layout and colours, and
 // covering the page until it has loaded, hands over to it without a seam.
-export function CocosEditorStartingView({ className }: { className?: string }): React.JSX.Element {
+export function CocosEditorStartingView({
+  className,
+  worktreeId,
+  tabId
+}: {
+  className?: string
+  /** The tab it stands in for: when given, a screen that stays up too long offers to reopen it. */
+  worktreeId?: string
+  tabId?: string
+}): React.JSX.Element {
   return (
     <div
       className={cn(
@@ -21,6 +31,9 @@ export function CocosEditorStartingView({ className }: { className?: string }): 
         {cocosText('editor.starting', 'Loading Cocos Creator')}
       </div>
       <div className="mx-auto mt-4 h-[5px] w-[200px] border border-[#dce1e5] bg-black" />
+      {worktreeId && tabId ? (
+        <CocosEditorStallNotice worktreeId={worktreeId} tabId={tabId} />
+      ) : null}
       <span className="flex-1" />
     </div>
   )

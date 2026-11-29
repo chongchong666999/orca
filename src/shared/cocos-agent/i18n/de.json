@@ -26,6 +26,11 @@
     "suspended": "Dieser Editor wurde pausiert, um Arbeitsspeicher freizugeben.",
     "resuming": "Editor wird fortgesetzt…",
     "resume": "Cocos Creator fortsetzen",
+    "stalled": {
+      "message": "Cocos Creator braucht länger als üblich zum Öffnen.",
+      "reopen": "Erneut öffnen",
+      "reopening": "Wird erneut geöffnet…"
+    },
     "retryAiConnection": "Verbindung erneut versuchen",
     "close": {
       "cancel": "Abbrechen",

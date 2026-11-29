@@ -53,6 +53,11 @@
     "suspended": "Редактор приостановлен, чтобы освободить память.",
     "resuming": "Возобновление редактора…",
     "resume": "Возобновить Cocos Creator",
+    "stalled": {
+      "message": "Cocos Creator открывается дольше обычного.",
+      "reopen": "Открыть заново",
+      "reopening": "Повторное открытие…"
+    },
     "retryAiConnection": "Повторить подключение",
     "close": {
       "cancel": "Отмена",

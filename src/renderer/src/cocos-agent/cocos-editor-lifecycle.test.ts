@@ -239,6 +239,48 @@ describe('Cocos editor budget lifecycle', () => {
     expect(mocks.setUrl).not.toHaveBeenCalled()
   })
 
+  it('reopens a stalled editor in a fresh page without waiting for the open that never answered', async () => {
+    let answerLate!: (value: unknown) => void
+    mocks.openEditor.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answerLate = resolve
+      })
+    )
+    const { openCocosEditorTab } = await import('./cocos-editor-tabs')
+    const { reopenStalledCocosEditor } = await import('./cocos-editor-resume')
+    const { cocosEditorTabView, isCocosEditorSuspended } = await import('./cocos-editor-tab-state')
+    const restored = mocks.state.browserPagesByWorkspace.editor[0].url
+    const stalled = openCocosEditorTab('a', '/projects/a', {
+      replacing: ['editor'],
+      focus: 'unchanged'
+    })
+    expect(cocosEditorTabView('editor', 'a', { url: restored, loading: false })).toBe('starting')
+
+    await expect(reopenStalledCocosEditor('a', 'editor')).resolves.toBeNull()
+
+    const reopened =
+      'http://127.0.0.1:42000/?token=new&cocos-agent=editor&cocos-workspace=a&cocos-view=stable-page&doc=assets%2FAvatar.prefab'
+    expect(mocks.destroy).toHaveBeenCalledWith(expect.anything(), 'editor')
+    expect(mocks.state.browserPagesByWorkspace.editor[0].url).toBe(reopened)
+    expect(isCocosEditorSuspended('editor')).toBe(false)
+    expect(cocosEditorTabView('editor', 'a', { url: reopened, loading: false })).toBe('page')
+
+    // A later open is in flight when the abandoned one finally answers; that answer neither moves the
+    // tab nor ends the later open's starting screen.
+    mocks.openEditor.mockReturnValueOnce(new Promise(() => {}))
+    void openCocosEditorTab('a', '/projects/a')
+    answerLate({
+      ok: true,
+      url: 'http://127.0.0.1:43000/?token=late',
+      projectRoot: '/projects/a',
+      reused: false
+    })
+    await expect(stalled).resolves.toEqual({ kind: 'abandoned' })
+    expect(mocks.state.browserPagesByWorkspace.editor[0].url).toBe(reopened)
+    expect(cocosEditorTabView('other', 'a', { url: restored, loading: false })).toBe('starting')
+    expect(mocks.openEditor).toHaveBeenCalledTimes(3)
+  })
+
   it('restores the retained Prefab and page identity after an app restart and refreshes its terminal binding', async () => {
     const { openCocosEditorTab } = await import('./cocos-editor-tabs')
     await expect(

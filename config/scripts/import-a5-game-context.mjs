@@ -289,6 +289,13 @@ export function importA5GameContext({ lock, tarball, targetDir }) {
       if (Array.isArray(lock.targets)) {
         keepOnlyTargetNatives(unpacked, lock.target)
       }
+      // Why: local directory installs (`npm install -g --install-links`) run `prepare`, which references dev-only git hook scripts absent from the bundle.
+      const manifestPath = path.join(unpacked, 'package.json')
+      const manifest = readJson(manifestPath)
+      if (manifest.scripts?.prepare) {
+        delete manifest.scripts.prepare
+        writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+      }
       writeFileSync(
         path.join(unpacked, MARKER),
         `${JSON.stringify({ version: lock.version, sha256: lock.sha256, target: lock.target }, null, 2)}\n`

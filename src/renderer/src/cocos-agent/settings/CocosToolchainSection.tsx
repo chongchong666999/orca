@@ -63,7 +63,8 @@ function Code({ children }: { children: React.ReactNode }): React.JSX.Element {
 
 async function copy(text: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(text)
+    // Why: the app session denies the web clipboard permission; the main-process bridge is what other settings use.
+    await window.api.ui.writeClipboardText(text)
     toast.success(cocosText('toolchain.copied', 'Copied'))
   } catch {
     toast.error(cocosText('toolchain.copyFailed', 'Could not copy to the clipboard'))
