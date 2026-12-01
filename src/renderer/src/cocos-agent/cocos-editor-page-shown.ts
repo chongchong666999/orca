@@ -40,7 +40,9 @@ export function cocosEditorPageShownAfter(
         : state
     case 'retired':
       return 'unknown'
-    default:
+    case 'in-page':
+    case 'snapshot':
+    case 'stop':
       return state
   }
 }
