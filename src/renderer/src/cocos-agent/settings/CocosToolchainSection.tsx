@@ -20,7 +20,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { SettingsGroup } from '@/components/settings/section-layout/SettingsGroup'
-import { SettingsSwitchRow } from '@/components/settings/form-controls/SettingsFormControls'
 import { matchesSettingsSearch } from '@/components/settings/search/settings-search'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
@@ -36,7 +35,7 @@ const getCocosToolchainSearchEntries = createLocalizedCatalog(() => [
     title: cocosText('toolchain.title', 'Cocos command-line tools'),
     description: cocosText(
       'toolchain.searchDescription',
-      'The a5-game-context and cocos-cli every terminal and agent uses, installed with npm.'
+      'The a5-game-context and cocos-cli: cocos-agent runs the copy it ships, other terminals the one installed with npm.'
     ),
     keywords: cocosText(
       'toolchain.searchKeywords',
@@ -46,13 +45,12 @@ const getCocosToolchainSearchEntries = createLocalizedCatalog(() => [
   }
 ])
 
+// No npm global copy is not a problem: cocos-agent runs the copy it ships.
 const WARNING_STATES = new Set<A5ToolchainStatus['state']>([
   'failed',
   'incompatible',
   'outdated',
-  'incomplete',
-  'missing',
-  'no-npm'
+  'incomplete'
 ])
 
 function Code({ children }: { children: React.ReactNode }): React.JSX.Element {
@@ -271,16 +269,33 @@ function CocosToolchainSection(): React.JSX.Element | null {
           </div>
         </div>
 
-        <SettingsSwitchRow
-          label={cocosText('toolchain.autoInstall', 'Install after cocos-agent updates')}
-          description={cocosText(
-            'toolchain.autoInstallDescription',
-            'Checks on the first launch of each new version and only ever upgrades. When off, cocos-agent only tells you.'
-          )}
-          checked={status.autoInstall}
-          disabled={busy}
-          onChange={() => void run(() => api.setToolchainAutoInstall(!status.autoInstall))}
-        />
+        {manualCommand && status.state !== 'failed' ? (
+          <div data-settings-row="" className="space-y-2 py-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0 space-y-0.5">
+                <Label>{cocosText('toolchain.outside', 'Terminals outside cocos-agent')}</Label>
+                <p className="text-xs text-muted-foreground">
+                  {cocosText(
+                    'toolchain.outsideDescription',
+                    "cocos-agent's own terminals run the {{version}} it ships. To use these commands in other terminals and tools, run this once, and again after each cocos-agent update.",
+                    { version: status.bundledVersion ?? '' }
+                  )}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                onClick={() => void copy(manualCommand)}
+              >
+                {cocosText('toolchain.action.copyCommand', 'Copy command')}
+              </Button>
+            </div>
+            <pre className="overflow-x-auto rounded-md border bg-background px-2.5 py-2 font-mono text-xs">
+              {manualCommand}
+            </pre>
+          </div>
+        ) : null}
 
         {status.otherCopies.length > 0 ? (
           <div data-settings-row="" className="space-y-2 py-3">

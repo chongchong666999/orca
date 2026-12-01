@@ -16,6 +16,7 @@ const hooks = [
   ['src/main/github/client/fetch/orca-star.ts', 'productRepository'],
   [`${renderer}/onboarding/landing/Landing.tsx`, 'productRepositoryUrl'],
   ['src/main/startup/main-process-ipc-bootstrap.ts', 'registerCocosAgentIpc()'],
+  ['src/main/ipc/pty/host-env/assembly.ts', 'prependBundledA5CommandsToChildPath(baseEnv'],
   ['src/preload/index.ts', "import './cocos-agent-preload'"],
   [`${renderer}/tab-bar/strip/tab-bar-surface.tsx`, '<CocosEditorMenuItems'],
   [

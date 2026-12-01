@@ -117,7 +117,7 @@
       "failed": "a5-game-context yüklenemedi"
     },
     "title": "Cocos komut satırı araçları",
-    "searchDescription": "Tüm terminallerin ve ajanların kullandığı, npm ile yüklenen a5-game-context ve cocos-cli.",
+    "searchDescription": "a5-game-context ve cocos-cli: cocos-agent kendi içindeki sürümü, diğer terminaller npm ile genel olarak kurulan sürümü kullanır.",
     "copied": "Kopyalandı",
     "copyFailed": "Panoya kopyalanamadı",
     "action": {
@@ -134,12 +134,12 @@
     "refresh": "Yeniden kontrol et",
     "more": "Diğer işlemler",
     "manualHint": "Komutu kendiniz çalıştırdıktan sonra Yeniden kontrol et’i kullanın.",
+    "outside": "cocos-agent dışındaki terminaller",
+    "outsideDescription": "cocos-agent'ın kendi terminalleri içindeki {{version}} sürümünü kullanır. Bu komutları diğer terminal ve araçlarda kullanmak için bunu bir kez, ardından her cocos-agent güncellemesinden sonra yeniden çalıştırın.",
     "commandPath": "Komut yolu:",
     "sdkReady": "Cocos 2.4.13 SDK kayıtlı",
     "sdkMissing": "Cocos 2.4.13 SDK kayıtlı değil",
     "shadowed": "Terminaller önce başka bir kopyayı buluyor. npm genel kopyasını kullanmak için onu kaldırın:",
-    "autoInstall": "cocos-agent güncellemelerinden sonra yükle",
-    "autoInstallDescription": "Her yeni sürümün ilk açılışında kontrol eder ve yalnızca yükseltir. Kapalıyken cocos-agent yalnızca haber verir.",
     "otherCopies": "Bu bilgisayardaki diğer kopyalar",
     "otherCopiesDescription": "PATH üzerinde değiller, bu yüzden hiçbir şey onları kullanmıyor; yalnızca sürümleri karıştırıyorlar.",
     "reinstall": {

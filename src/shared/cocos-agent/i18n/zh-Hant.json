@@ -117,7 +117,7 @@
       "failed": "無法安裝 a5-game-context"
     },
     "title": "Cocos 命令列工具",
-    "searchDescription": "所有終端機和智慧體使用的 a5-game-context 與 cocos-cli，透過 npm 安裝。",
+    "searchDescription": "a5-game-context 與 cocos-cli：cocos-agent 使用自帶的版本，其他終端使用 npm 全域安裝的版本。",
     "copied": "已複製",
     "copyFailed": "無法複製到剪貼簿",
     "action": {
@@ -134,12 +134,12 @@
     "refresh": "重新檢查",
     "more": "更多操作",
     "manualHint": "自行執行指令後，請點「重新檢查」。",
+    "outside": "cocos-agent 以外的終端",
+    "outsideDescription": "cocos-agent 自己的終端使用的是自帶的 {{version}}。要在其他終端和工具中使用這兩個命令，執行一次這條命令；每次更新 cocos-agent 後再執行一次。",
     "commandPath": "指令路徑：",
     "sdkReady": "Cocos 2.4.13 SDK 已註冊",
     "sdkMissing": "Cocos 2.4.13 SDK 未註冊",
     "shadowed": "終端機會先找到另一份副本。移除它才會使用 npm 全域安裝的版本：",
-    "autoInstall": "更新 cocos-agent 後自動安裝",
-    "autoInstallDescription": "每個新版本第一次啟動時檢查，只升級不降級。關閉後只提示。",
     "otherCopies": "這台電腦上的其他副本",
     "otherCopiesDescription": "不在 PATH 上，不會被使用；留著容易混淆版本。",
     "reinstall": {

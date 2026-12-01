@@ -9,6 +9,31 @@ permissions:
   contents: read
 
 jobs:
+  # Where the app's terminals and editor find a5-game-context and cocos-cli differs per platform (Resources/bin on macOS,
+  # resources\a5-game-context-bin on Windows), so each platform runs the Cocos unit tests itself.
+  cocos_agent_unit:
+    name: Cocos unit tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      COCOS_AGENT_DESKTOP: '1'
+      ORCA_BACKGROUND_LAUNCH: '1'
+      ORCA_SKIP_DEV_CLI_INSTALL: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/install-node-dependencies
+        with:
+          native-runtime: node
+      # host-env: the upstream terminal env assembly that puts them on PATH.
+      - name: Run the Cocos unit tests
+        run: node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/cocos-agent src/renderer/src/cocos-agent config/scripts/cocos-agent src/main/ipc/pty/host-env --maxWorkers=2
+
   cocos_agent:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

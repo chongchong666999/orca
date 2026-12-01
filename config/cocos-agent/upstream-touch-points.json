@@ -122,6 +122,12 @@
       "onConflict": "保留上游启动策略，在 Claude 的 plugin-dir 参数处理前接回 Cocos 参数"
     },
     {
+      "path": "src/main/ipc/pty/host-env/assembly.ts",
+      "kind": "hook",
+      "change": "本机终端的 PATH 最前放 cocos-agent 自带的 a5-game-context 与 cocos-cli（Windows 为 a5-game-context-bin，mac 为 Resources/bin），不再依赖 npm 全局安装",
+      "onConflict": "沿用上游 PATH 组装，在 prependOrcaCliDirToChildPath 之后接回 prependBundledA5CommandsToChildPath(baseEnv, opts) 这 1 行（WSL 终端由它自己跳过）"
+    },
+    {
       "path": "src/main/persistence/applying-settings/ui-selection-normalization.ts",
       "kind": "enum",
       "change": "normalizeRightSidebarTab 接受 'terminal'（1 行）",

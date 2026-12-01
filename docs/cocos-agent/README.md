@@ -18,11 +18,12 @@
 
 macOS 无证书内部分发与反复文件授权的根因、打包处理和验收边界见 [权限记录](macos-internal-distribution-2026-11-06.md)。
 
-0.1.3 起，cocos-agent 每个新版本第一次启动时，用 npm 把自带的 `a5-game-context`（含 `cocos-cli`）装成全局唯一的一份，只升不降；终端、Claude Code、Codex 和 cocos-agent 自己都用这一份。设置 ▸ 通用 ▸ Cocos 命令行工具可以查看状态、重试或复制手动命令。做法与决策见 [Creator 预览端口与 npm 安装](creator-preview-port-and-npm-install-2026-11-21.md)；0.1.2 及更早的做法见 [命令注册记录](a5-game-context-commands-2026-11-11.md)（已被取代）。
+cocos-agent 自己的终端、编辑器服务和 `cocos-editor` MCP 都使用自带的 `a5-game-context`（含 `cocos-cli`），启动时不再用 npm 安装全局版本。要在 cocos-agent 以外的终端使用这两个命令，可到设置 ▸ 通用 ▸ Cocos 命令行工具复制安装命令。做法见 [只用自带的一份](bundled-a5-commands-2026-12-01.md)。0.1.3 的 npm 自动安装见 [Creator 预览端口与 npm 安装](creator-preview-port-and-npm-install-2026-11-21.md)，0.1.2 及更早的做法见 [命令注册记录](a5-game-context-commands-2026-11-11.md)，两者均已被取代。
 
 ## 专项设计与后续范围
 
-- [Creator 预览端口冲突与 a5-game-context 改用 npm 安装（2026-11-21）](creator-preview-port-and-npm-install-2026-11-21.md)：7456 被 orca 预览入口悄悄截走的根因与复现，"停止所有 Cocos 服务"按钮；npm 全局作为唯一安装、只升不降；尚未实现。
+- [a5-game-context 与 cocos-cli 只用自带的一份（2026-12-01）](bundled-a5-commands-2026-12-01.md)：启动时不再自动全局安装；cocos-agent 终端的 PATH 在 Windows 和 mac 上都优先放自带的命令；设置中提供可复制的安装命令；三个平台的 CI 单元测试。
+- [Creator 预览端口冲突与 a5-game-context 改用 npm 安装（2026-11-21）](creator-preview-port-and-npm-install-2026-11-21.md)：7456 被 orca 预览入口悄悄截走的根因与复现，"停止所有 Cocos 服务"按钮；npm 全局作为唯一安装、只升不降（已被 2026-12-01 的做法取代）。
 - [Figma 设计稿画布调研（2026-11-17）](figma-canvas-research-2026-11-17.md)：在 Web 编辑器中解析并渲染本地 `.fig`，作为 M1 的参考图输入；包括像素门槛和交付顺序，尚未实现。
 - [对照 Creator 2.4.13 的缺陷与修复清单（2026-11-07）](creator-parity-audit-2026-11-07.md)：依据 REA 恢复资料与当前实现，列出 9 项问题、修复顺序及验收条件，区分源码确认和隔离实测。
 

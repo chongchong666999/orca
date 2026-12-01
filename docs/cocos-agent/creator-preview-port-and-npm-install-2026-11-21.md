@@ -143,6 +143,8 @@ UI 稿：<https://claude.ai/artifact/XLqMWfByKz8r58frpnv7dV>（私有链接，�
 
 ## 问题 2：a5-game-context 新旧版本交替
 
+> 2026-12-01 起已被取代：启动时不再自动全局安装，cocos-agent 只用自带的一份，见 [只用自带的一份](bundled-a5-commands-2026-12-01.md)。
+
 ### 现状（2026-11-21 本机核对）
 
 cocos-agent 现在没有走 npm 安装。

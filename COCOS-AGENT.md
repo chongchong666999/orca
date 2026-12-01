@@ -58,6 +58,7 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-shortcut-forwarding.ts` | 挂点 | 把 creatorEditorPage 传进快捷键转发上下文 | 保留上游改动，重新接回 creatorEditorPage 参数和传递 |
 | `src/main/browser/guest-lifecycle/manager/browser-manager-bindings.ts` | 挂点 | showsCreatorEditor(guest) 按 guest 当前地址判断是否为 Cocos 编辑器页，传给快捷键转发和抓取快捷键 | 保留上游绑定，重新加上 showsCreatorEditor 和两处 creatorEditorPage 传参 |
 | `src/main/github/client/fetch/orca-star.ts` | 挂点 | Star 查询和写入使用产品仓库 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
+| `src/main/ipc/pty/host-env/assembly.ts` | 挂点 | 本机终端的 PATH 最前放 cocos-agent 自带的 a5-game-context 与 cocos-cli（Windows 为 a5-game-context-bin，mac 为 Resources/bin），不再依赖 npm 全局安装 | 沿用上游 PATH 组装，在 prependOrcaCliDirToChildPath 之后接回 prependBundledA5CommandsToChildPath(baseEnv, opts) 这 1 行（WSL 终端由它自己跳过） |
 | `src/main/ipc/pty/spawn/spawn-options-assembly.ts` | 挂点 | 在本机 Agent 启动命令上追加当前 Cocos 编辑器的 MCP 配置 | 保留上游启动策略，在 Claude 的 plugin-dir 参数处理前接回 Cocos 参数 |
 | `src/main/persistence/applying-settings/ui-selection-normalization.ts` | 枚举 | normalizeRightSidebarTab 接受 'terminal'（1 行） | 保留上游改动，重新加上这一行 |
 | `src/main/startup/gpu-recovery/gpu-lifecycle.ts` | 挂点 | 关于窗口显示 Cocos Agent 的独立版本 | 保留上游窗口字段，只包装显示版本 |
@@ -107,7 +108,7 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/shared/i18n/orca-i18n-instance.ts` | 挂点 | 附加 cocosAgent 语言命名空间与静态品牌文案 hook | 保留上游翻译加载与所有原有文案 |
 | `src/shared/ui-chrome/ui-chrome-types.ts` | 枚举 | 共享侧栏标签列表接受 terminal，RPC 直接读此列表 | 只添加 terminal 枚举值 |
 
-共 62 个上游文件。由 `node config/scripts/cocos-agent/check-upstream-touch-points.mjs --write-doc` 生成，请改 `config/cocos-agent/upstream-touch-points.json`。
+共 63 个上游文件。由 `node config/scripts/cocos-agent/check-upstream-touch-points.mjs --write-doc` 生成，请改 `config/cocos-agent/upstream-touch-points.json`。
 
 自有文件中复制自上游的逻辑（上游改了来源时要对比）：
 

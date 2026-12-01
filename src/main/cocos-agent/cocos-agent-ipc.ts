@@ -2,8 +2,9 @@ import { BrowserWindow, ipcMain, shell } from 'electron'
 import { access } from 'node:fs/promises'
 import path from 'node:path'
 import { A5_TOOLCHAIN_IPC } from '../../shared/cocos-agent/a5-game-context-toolchain-types'
-import { setGlobalA5GameContextLauncher } from './a5-game-context-binary'
+import { resolveA5GameContextBinary } from './a5-game-context-binary'
 import { a5GameContextToolchain } from './a5-game-context-toolchain-instance'
+import { prepareBundledCocosSdk } from './cocos-editor-sdk'
 import { refreshCocosEditorMcpLauncher } from './cocos-editor-mcp-launcher'
 import { refreshCocosEditorBindings } from './cocos-editor-mcp-bindings'
 import {
@@ -37,17 +38,15 @@ export function registerCocosAgentIpc(): void {
     reportCocosEditorCloseFailure(describeCocosEditorCloseFailure(outcome === 'closing'), forQuit)
   )
   const toolchain = a5GameContextToolchain()
-  setGlobalA5GameContextLauncher(() => toolchain.launcher())
-  const refreshMcpLauncher = (): Promise<void> =>
-    refreshCocosEditorMcpLauncher().then(
-      () => undefined,
-      () => console.error('Could not update the Cocos MCP launcher')
-    )
-  // Why: the MCP launcher points at whichever copy the launch sync settles on, so it is refreshed after it.
-  void toolchain
-    .syncOnLaunch()
+  // Why: no npm postinstall registers the SDK for the cocos-cli this app's terminals run; check after, so it counts.
+  void resolveA5GameContextBinary()
+    .then((binary) => (binary ? prepareBundledCocosSdk(binary) : undefined))
+    .catch(() => console.error('Could not prepare the bundled Cocos SDK'))
+    .then(() => toolchain.checkOnLaunch())
     .catch((error: unknown) => console.error('Could not check the a5-game-context install', error))
-    .then(refreshMcpLauncher)
+  void refreshCocosEditorMcpLauncher().catch(() =>
+    console.error('Could not update the Cocos MCP launcher')
+  )
   unsubscribeEvictions?.()
   unsubscribeEvictions = onCocosEditorEvicted((record) => {
     traceCocosEditorEviction(record)
@@ -62,18 +61,13 @@ export function registerCocosAgentIpc(): void {
   }
   ipcMain.handle(A5_TOOLCHAIN_IPC.getStatus, () => toolchain.getStatus())
   ipcMain.handle(A5_TOOLCHAIN_IPC.refresh, () => toolchain.refresh())
-  ipcMain.handle(A5_TOOLCHAIN_IPC.install, async (_event, options: unknown) => {
+  ipcMain.handle(A5_TOOLCHAIN_IPC.install, (_event, options: unknown) => {
     const reinstallBundled =
       !!options && typeof options === 'object' && 'reinstallBundled' in options
         ? options.reinstallBundled === true
         : false
-    const status = await toolchain.install({ reinstallBundled })
-    await refreshMcpLauncher()
-    return status
+    return toolchain.install({ reinstallBundled })
   })
-  ipcMain.handle(A5_TOOLCHAIN_IPC.setAutoInstall, (_event, enabled: unknown) =>
-    toolchain.setAutoInstall(enabled === true)
-  )
   ipcMain.handle(A5_TOOLCHAIN_IPC.openLog, async () => {
     const log = toolchain.getStatus().logPath
     if (

@@ -117,7 +117,7 @@
       "failed": "a5-game-context をインストールできませんでした"
     },
     "title": "Cocos コマンドラインツール",
-    "searchDescription": "すべてのターミナルとエージェントが使う a5-game-context と cocos-cli。npm でインストールします。",
+    "searchDescription": "a5-game-context と cocos-cli：cocos-agent は同梱版を使い、ほかのターミナルは npm でグローバルにインストールした版を使います。",
     "copied": "コピーしました",
     "copyFailed": "クリップボードにコピーできませんでした",
     "action": {
@@ -134,12 +134,12 @@
     "refresh": "再確認",
     "more": "その他の操作",
     "manualHint": "コマンドを自分で実行したら、「再確認」を押してください。",
+    "outside": "cocos-agent 以外のターミナル",
+    "outsideDescription": "cocos-agent 自身のターミナルは同梱の {{version}} を使います。ほかのターミナルやツールでこれらのコマンドを使うには、このコマンドを一度実行し、cocos-agent を更新するたびに再度実行してください。",
     "commandPath": "コマンドのパス：",
     "sdkReady": "Cocos 2.4.13 SDK 登録済み",
     "sdkMissing": "Cocos 2.4.13 SDK 未登録",
     "shadowed": "ターミナルは別のコピーを先に見つけます。npm グローバルのものを使うには、これを削除してください：",
-    "autoInstall": "cocos-agent の更新後に自動インストール",
-    "autoInstallDescription": "新しいバージョンの初回起動時に確認し、アップグレードのみ行います。オフにすると通知だけになります。",
     "otherCopies": "このマシン上のその他のコピー",
     "otherCopiesDescription": "PATH 上にないため使われませんが、バージョンの混乱のもとになります。",
     "reinstall": {

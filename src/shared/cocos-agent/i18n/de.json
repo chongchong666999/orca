@@ -121,7 +121,7 @@
       "failed": "a5-game-context konnte nicht installiert werden"
     },
     "title": "Cocos-Befehlszeilenwerkzeuge",
-    "searchDescription": "Das a5-game-context und cocos-cli, das jedes Terminal und jeder Agent nutzt, mit npm installiert.",
+    "searchDescription": "a5-game-context und cocos-cli: cocos-agent nutzt die mitgelieferte Version, andere Terminals die mit npm global installierte.",
     "copied": "Kopiert",
     "copyFailed": "Konnte nicht in die Zwischenablage kopiert werden",
     "action": {
@@ -138,12 +138,12 @@
     "refresh": "Erneut prüfen",
     "more": "Weitere Aktionen",
     "manualHint": "Nachdem du den Befehl selbst ausgeführt hast, wähle „Erneut prüfen“.",
+    "outside": "Terminals außerhalb von cocos-agent",
+    "outsideDescription": "Die Terminals von cocos-agent nutzen die mitgelieferte {{version}}. Um diese Befehle in anderen Terminals und Tools zu nutzen, führen Sie dies einmal aus und nach jedem cocos-agent-Update erneut.",
     "commandPath": "Befehlspfad:",
     "sdkReady": "Cocos 2.4.13 SDK registriert",
     "sdkMissing": "Cocos 2.4.13 SDK nicht registriert",
     "shadowed": "Terminals finden zuerst eine andere Kopie. Entferne sie, um die globale npm-Kopie zu nutzen:",
-    "autoInstall": "Nach cocos-agent-Updates installieren",
-    "autoInstallDescription": "Prüft beim ersten Start jeder neuen Version und aktualisiert nur nach oben. Wenn aus, gibt cocos-agent nur Bescheid.",
     "otherCopies": "Weitere Kopien auf diesem Computer",
     "otherCopiesDescription": "Nicht im PATH, also nutzt sie nichts; sie sorgen nur für Verwirrung bei den Versionen.",
     "reinstall": {

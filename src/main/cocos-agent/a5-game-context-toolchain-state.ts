@@ -4,7 +4,6 @@ import type {
   A5ToolchainFailureCode,
   A5ToolchainState
 } from '../../shared/cocos-agent/a5-game-context-toolchain-types'
-import { quoteStartupArg } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { isJsonRecord } from '../../shared/cocos-agent/cocos-json-record'
 import type { ToolchainProbe } from './a5-game-context-toolchain-probe'
 
@@ -21,7 +20,6 @@ function isFailureCode(value: unknown): value is A5ToolchainFailureCode {
 }
 
 export type ToolchainSettings = {
-  autoInstall: boolean
   /** The last install that failed, for the bundled version it tried; cleared once one succeeds. */
   failure?: { bundledVersion: string; code: A5ToolchainFailureCode; detail: string }
 }
@@ -77,25 +75,21 @@ export function needsInstall(state: A5ToolchainState): boolean {
 export async function readToolchainSettings(file: string): Promise<ToolchainSettings> {
   try {
     const value: unknown = JSON.parse(await readFile(file, 'utf8'))
-    const record = isJsonRecord(value) ? value : {}
-    const failure = record.failure
-    return {
-      autoInstall: record.autoInstall !== false,
-      ...(isJsonRecord(failure) &&
+    const failure = isJsonRecord(value) ? value.failure : undefined
+    return isJsonRecord(failure) &&
       typeof failure.bundledVersion === 'string' &&
       isFailureCode(failure.code) &&
       typeof failure.detail === 'string'
-        ? {
-            failure: {
-              bundledVersion: failure.bundledVersion,
-              code: failure.code,
-              detail: failure.detail
-            }
+      ? {
+          failure: {
+            bundledVersion: failure.bundledVersion,
+            code: failure.code,
+            detail: failure.detail
           }
-        : {})
-    }
+        }
+      : {}
   } catch {
-    return { autoInstall: true }
+    return {}
   }
 }
 
@@ -105,18 +99,4 @@ export async function writeToolchainSettings(
 ): Promise<void> {
   await mkdir(path.dirname(file), { recursive: true })
   await writeFile(file, `${JSON.stringify(settings, null, 2)}\n`)
-}
-
-/** Runs the npm global copy with the user's Node: a GUI app's PATH lacks it (nvm, fnm), and the CLI starts Node workers. */
-export function globalLauncherScript(node: string, packageDir: string): string {
-  const quotedNode = quoteStartupArg(node, 'posix')
-  return [
-    '#!/bin/sh',
-    `PATH=${quoteStartupArg(path.dirname(node), 'posix')}:"$PATH"`,
-    `A5_NODE_EXE=${quotedNode}`,
-    `A5_NODE_BINARY=${quotedNode}`,
-    'export PATH A5_NODE_EXE A5_NODE_BINARY',
-    `exec ${quotedNode} ${quoteStartupArg(path.join(packageDir, 'dist', 'cli', 'index.js'), 'posix')} "$@"`,
-    ''
-  ].join('\n')
 }

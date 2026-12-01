@@ -42,14 +42,11 @@ export type A5ToolchainStatus = {
   npmPrefix: string | null
   nodeVersion: string | null
   sdkRegistered: boolean
-  /** cocos-agent's own editor and MCP run the bundled copy, because the global one is not usable. */
-  usingBundled: boolean
-  autoInstall: boolean
   /** A copy PATH finds before the npm global one, when they differ. */
   shadowedBy: string | null
   otherCopies: A5ToolchainOtherCopy[]
   failure: { code: A5ToolchainFailureCode; detail: string } | null
-  /** Installs the bundled version by hand (with sudo when npm's global folder needs it). */
+  /** Installs the bundled version globally, for terminals outside cocos-agent (with sudo when npm's global folder needs it). */
   manualCommand: string | null
   logPath: string | null
 }
@@ -59,7 +56,6 @@ export type A5ToolchainPreloadApi = {
   refreshToolchain: () => Promise<A5ToolchainStatus>
   /** `reinstallBundled`: install the bundled version even over a newer global one (asks first in the UI). */
   installToolchain: (options?: { reinstallBundled?: boolean }) => Promise<A5ToolchainStatus>
-  setToolchainAutoInstall: (enabled: boolean) => Promise<A5ToolchainStatus>
   openToolchainLog: () => Promise<void>
   onToolchainStatus: (listener: (status: A5ToolchainStatus) => void) => () => void
 }
@@ -68,7 +64,6 @@ export const A5_TOOLCHAIN_IPC = {
   getStatus: 'cocos-agent:toolchain-status',
   refresh: 'cocos-agent:toolchain-refresh',
   install: 'cocos-agent:toolchain-install',
-  setAutoInstall: 'cocos-agent:toolchain-auto-install',
   openLog: 'cocos-agent:toolchain-open-log',
   statusChanged: 'cocos-agent:toolchain-status-changed'
 } as const

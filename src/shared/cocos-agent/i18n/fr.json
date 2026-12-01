@@ -121,7 +121,7 @@
       "failed": "Impossible d’installer a5-game-context"
     },
     "title": "Outils en ligne de commande Cocos",
-    "searchDescription": "L’a5-game-context et le cocos-cli utilisés par tous les terminaux et agents, installés avec npm.",
+    "searchDescription": "a5-game-context et cocos-cli : cocos-agent utilise la version fournie, les autres terminaux celle installée globalement avec npm.",
     "copied": "Copié",
     "copyFailed": "Impossible de copier dans le presse-papiers",
     "action": {
@@ -138,12 +138,12 @@
     "refresh": "Vérifier de nouveau",
     "more": "Plus d’actions",
     "manualHint": "Après avoir exécuté la commande vous-même, cliquez sur Vérifier de nouveau.",
+    "outside": "Terminaux en dehors de cocos-agent",
+    "outsideDescription": "Les terminaux de cocos-agent utilisent la {{version}} fournie. Pour utiliser ces commandes dans d'autres terminaux et outils, exécutez ceci une fois, puis après chaque mise à jour de cocos-agent.",
     "commandPath": "Chemin de la commande :",
     "sdkReady": "SDK Cocos 2.4.13 enregistré",
     "sdkMissing": "SDK Cocos 2.4.13 non enregistré",
     "shadowed": "Les terminaux trouvent d’abord une autre copie. Supprimez-la pour utiliser la copie globale npm :",
-    "autoInstall": "Installer après les mises à jour de cocos-agent",
-    "autoInstallDescription": "Vérifie au premier lancement de chaque nouvelle version et ne fait que monter de version. Désactivé, cocos-agent se contente de vous prévenir.",
     "otherCopies": "Autres copies sur cet ordinateur",
     "otherCopiesDescription": "Hors du PATH, donc rien ne les utilise ; elles ne font que brouiller les versions.",
     "reinstall": {

@@ -121,7 +121,7 @@
       "failed": "Não foi possível instalar o a5-game-context"
     },
     "title": "Ferramentas de linha de comando do Cocos",
-    "searchDescription": "O a5-game-context e o cocos-cli que todos os terminais e agentes usam, instalados com o npm.",
+    "searchDescription": "a5-game-context e cocos-cli: o cocos-agent usa a versão incluída; outros terminais, a instalada globalmente com npm.",
     "copied": "Copiado",
     "copyFailed": "Não foi possível copiar para a área de transferência",
     "action": {
@@ -138,12 +138,12 @@
     "refresh": "Verificar novamente",
     "more": "Mais ações",
     "manualHint": "Depois de executar o comando você mesmo, use Verificar novamente.",
+    "outside": "Terminais fora do cocos-agent",
+    "outsideDescription": "Os terminais do cocos-agent usam a {{version}} incluída. Para usar estes comandos em outros terminais e ferramentas, execute isto uma vez e novamente após cada atualização do cocos-agent.",
     "commandPath": "Caminho do comando:",
     "sdkReady": "SDK do Cocos 2.4.13 registrado",
     "sdkMissing": "SDK do Cocos 2.4.13 não registrado",
     "shadowed": "Os terminais encontram outra cópia primeiro. Remova-a para usar a cópia global do npm:",
-    "autoInstall": "Instalar após atualizações do cocos-agent",
-    "autoInstallDescription": "Verifica na primeira execução de cada nova versão e só atualiza para versões mais novas. Desativado, o cocos-agent apenas avisa você.",
     "otherCopies": "Outras cópias neste computador",
     "otherCopiesDescription": "Fora do PATH, então nada as usa; elas só confundem as versões.",
     "reinstall": {

@@ -15,7 +15,6 @@ import {
 import {
   compareVersions,
   deriveToolchainState,
-  globalLauncherScript,
   needsInstall,
   readToolchainSettings,
   writeToolchainSettings,
@@ -37,14 +36,13 @@ export type A5ToolchainDeps = {
   run: (spec: ProcessSpec) => Promise<ProcessResult>
   /** Removes what cocos-agent 0.1.2 and earlier registered itself (its PATH links or Windows PATH entry). */
   removeLegacyRegistration: () => Promise<void>
-  writeExecutable: (file: string, content: string) => Promise<void>
   emit: (status: A5ToolchainStatus) => void
 }
 
 /**
- * Keeps one a5-game-context on the machine: the npm global install. Each launch it checks that copy against the one
- * this app ships and, when it is missing or older, installs the bundled folder with npm (offline). Windows runs the
- * bundled copy itself and pins the global one to that version, downgrading a newer one too.
+ * The npm global a5-game-context, for terminals and tools outside cocos-agent. The app itself (its terminals, editor
+ * and agents' MCP) runs the copy it ships, so nothing is installed on launch: Settings reports the global copy against
+ * the bundled one and offers the npm command that installs the bundled folder (offline), to copy or to run there.
  */
 export class A5GameContextToolchain {
   private status: A5ToolchainStatus
@@ -64,8 +62,6 @@ export class A5GameContextToolchain {
       npmPrefix: null,
       nodeVersion: null,
       sdkRegistered: false,
-      usingBundled: true,
-      autoInstall: true,
       shadowedBy: null,
       otherCopies: [],
       failure: null,
@@ -129,7 +125,7 @@ export class A5GameContextToolchain {
     this.bundledVersion = folder ? await readPackageVersion(folder) : null
     if (!this.bundledVersion) {
       this.probe = null
-      this.publish({ state: 'unavailable', usingBundled: true, autoInstall: settings.autoInstall })
+      this.publish({ state: 'unavailable' })
       return
     }
     this.env = await this.deps.loginEnv()
@@ -158,12 +154,11 @@ export class A5GameContextToolchain {
       npmPrefix: probe.prefix,
       nodeVersion: probe.nodeVersion,
       sdkRegistered: probe.sdkRegistered,
-      usingBundled: this.deps.platform === 'win32' || state !== 'ready',
-      autoInstall: settings.autoInstall,
       shadowedBy: probe.shadowedBy,
       otherCopies: probe.otherCopies,
       failure,
-      manualCommand: state === 'ready' ? null : this.manualCommand(failure?.code ?? null),
+      // Ready or not: it is how a terminal outside cocos-agent gets these commands, after each update too.
+      manualCommand: this.manualCommand(failure?.code ?? null),
       logPath: this.logPath
     })
   }
@@ -244,22 +239,21 @@ export class A5GameContextToolchain {
       }
     }
     await this.writeLog([spec.program, ...(spec.args ?? [])].join(' '), result).catch(() => {})
-    const settings = await this.readSettings()
     if (result.code === 0 && !result.timedOut) {
-      await this.saveSettings({ autoInstall: settings.autoInstall })
+      await this.saveSettings({})
     } else {
       const failure = classifyNpmInstallFailure(
         this.deps.platform,
         `${result.stdout}\n${result.stderr}`,
         result.timedOut
       )
-      await this.saveSettings({ ...settings, failure: { bundledVersion, ...failure } })
+      await this.saveSettings({ failure: { bundledVersion, ...failure } })
     }
     await this.check()
   }
 
-  /** Each packaged launch: drop the old self-registration, check, and install when needed and allowed. */
-  syncOnLaunch(): Promise<A5ToolchainStatus> {
+  /** Each packaged launch: drop the old self-registration and check; installing is for Settings to ask. */
+  checkOnLaunch(): Promise<A5ToolchainStatus> {
     return this.enqueue(async () => {
       if (this.deps.packaged) {
         await this.deps.removeLegacyRegistration().catch((error: unknown) => {
@@ -267,12 +261,6 @@ export class A5GameContextToolchain {
         })
       }
       await this.check()
-      const settings = await this.readSettings()
-      // Why: a failed install is not retried each launch, except files that were in use (Windows) may be free now.
-      const retry = this.status.state === 'failed' && this.status.failure?.code === 'busy'
-      if (settings.autoInstall && (needsInstall(this.status.state) || retry)) {
-        await this.runInstall(false)
-      }
       return this.status
     })
   }
@@ -290,30 +278,5 @@ export class A5GameContextToolchain {
       await this.runInstall(options.reinstallBundled === true)
       return this.status
     })
-  }
-
-  setAutoInstall(enabled: boolean): Promise<A5ToolchainStatus> {
-    return this.enqueue(async () => {
-      const settings = await this.readSettings()
-      await this.saveSettings({ ...settings, autoInstall: enabled })
-      this.publish({ autoInstall: enabled })
-      return this.status
-    })
-  }
-
-  /** The program cocos-agent runs for the global copy once it is ready; null keeps the bundled one. */
-  async launcher(): Promise<string | null> {
-    // Why: opening a project on Windows must not wait for the launch sync's npm install, which takes minutes there.
-    if (this.deps.platform === 'win32') {
-      return null
-    }
-    await this.work
-    const probe = this.probe
-    if (this.status.state !== 'ready' || !probe?.packageDir || !probe.prefix || !probe.node) {
-      return null
-    }
-    const launcher = path.join(this.deps.userData, 'cocos-editor-runtime', 'a5-game-context-global')
-    await this.deps.writeExecutable(launcher, globalLauncherScript(probe.node, probe.packageDir))
-    return launcher
   }
 }

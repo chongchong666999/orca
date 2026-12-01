@@ -117,7 +117,7 @@
       "failed": "a5-game-context를 설치할 수 없습니다"
     },
     "title": "Cocos 명령줄 도구",
-    "searchDescription": "모든 터미널과 에이전트가 사용하는 a5-game-context와 cocos-cli로, npm으로 설치됩니다.",
+    "searchDescription": "a5-game-context 및 cocos-cli: cocos-agent는 내장 버전을 사용하고, 다른 터미널은 npm으로 전역 설치한 버전을 사용합니다.",
     "copied": "복사됨",
     "copyFailed": "클립보드에 복사할 수 없습니다",
     "action": {
@@ -134,12 +134,12 @@
     "refresh": "다시 확인",
     "more": "추가 작업",
     "manualHint": "명령을 직접 실행한 뒤 \"다시 확인\"을 누르세요.",
+    "outside": "cocos-agent 외부의 터미널",
+    "outsideDescription": "cocos-agent 자체 터미널은 내장된 {{version}}을(를) 사용합니다. 다른 터미널과 도구에서 이 명령을 사용하려면 이 명령을 한 번 실행하고, cocos-agent를 업데이트할 때마다 다시 실행하세요.",
     "commandPath": "명령 경로:",
     "sdkReady": "Cocos 2.4.13 SDK 등록됨",
     "sdkMissing": "Cocos 2.4.13 SDK 등록되지 않음",
     "shadowed": "터미널이 다른 사본을 먼저 찾습니다. npm 전역 사본을 쓰려면 이것을 삭제하세요:",
-    "autoInstall": "cocos-agent 업데이트 후 자동 설치",
-    "autoInstallDescription": "새 버전을 처음 실행할 때 확인하며 업그레이드만 합니다. 끄면 알림만 표시합니다.",
     "otherCopies": "이 컴퓨터의 다른 사본",
     "otherCopiesDescription": "PATH에 없어 사용되지 않지만 버전을 헷갈리게 합니다.",
     "reinstall": {
