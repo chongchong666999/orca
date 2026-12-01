@@ -53,6 +53,10 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `native/windows-cli-launcher/src/main.rs` | 挂点 | CLI 支持 Cocos 打包后的应用可执行文件名 | 保留上游的 Windows 启动逻辑，复用上游提供的可执行文件解析 |
 | `package.json` | 挂点 | 新增 cocos:check 脚本（1 行） | 保留上游 scripts，重新加上 cocos:check 这一行 |
 | `resources/darwin/bin/orca` | 挂点 | 默认 Orca 可执行文件不存在时，从应用 Info.plist 取实际文件名 | 保留上游 CLI 分流逻辑，仅保留 Cocos 包所需的文件名解析 |
+| `src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-grab-shortcuts.ts` | 挂点 | 加 creatorEditorPage：编辑器页的 Cmd/Ctrl+C 是 Creator 的复制，不再打开抓取页面元素 | 保留上游改动，重新加上参数和 grab 判定里的 creatorEditorPage?.() === true |
+| `src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-shortcut-dispatch.ts` | 挂点 | 转发上下文加 creatorEditorPage：Cocos 编辑器页里 Creator 2.4.13 绑定的组合键（isCreatorEditorKey）留给页面，不转成 cocos-agent 的快捷键（11 行） | 保留上游转发逻辑，在匹配快捷键前重新加上 creatorEditorPage 与 isCreatorEditorKey 的早退 |
+| `src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-shortcut-forwarding.ts` | 挂点 | 把 creatorEditorPage 传进快捷键转发上下文 | 保留上游改动，重新接回 creatorEditorPage 参数和传递 |
+| `src/main/browser/guest-lifecycle/manager/browser-manager-bindings.ts` | 挂点 | showsCreatorEditor(guest) 按 guest 当前地址判断是否为 Cocos 编辑器页，传给快捷键转发和抓取快捷键 | 保留上游绑定，重新加上 showsCreatorEditor 和两处 creatorEditorPage 传参 |
 | `src/main/github/client/fetch/orca-star.ts` | 挂点 | Star 查询和写入使用产品仓库 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
 | `src/main/ipc/pty/spawn/spawn-options-assembly.ts` | 挂点 | 在本机 Agent 启动命令上追加当前 Cocos 编辑器的 MCP 配置 | 保留上游启动策略，在 Claude 的 plugin-dir 参数处理前接回 Cocos 参数 |
 | `src/main/persistence/applying-settings/ui-selection-normalization.ts` | 枚举 | normalizeRightSidebarTab 接受 'terminal'（1 行） | 保留上游改动，重新加上这一行 |
@@ -66,8 +70,10 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/renderer/src/app-shell/startup/use-onboarding-and-feature-tips.ts` | 挂点 | Cocos 桌面跳过上游 CLI 安装引导 | 仅在 Cocos 产品构建中跳过这条引导 |
 | `src/renderer/src/assets/main.css` | 品牌 | 标题区跟随侧栏宽度，产品名过窄时省略 | 沿用上游布局和样式 token，保留标题收缩 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx` | 挂点 | import + const Toolbar 组件替换：Cocos 编辑器页不渲染浏览器工具栏（4 行） | 保留上游改动，重新加上 Toolbar 常量并把标签改回 <Toolbar |
+| `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-pane.tsx` | 挂点 | import + 把 isCocosEditorPageUrl(当前地址) 作为 creatorEditorPage 传给页面快捷键 hook | 保留上游改动，重新加上 import 和 creatorEditorPage 传参 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx` | 挂点 | import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住，灰屏带上标签以便久不消失时提供重新打开（24 行） | 保留上游改动，重新加上两个 hook、两处早退和末尾的覆盖层 |
 | `src/renderer/src/components/browser-pane/describe-page/browser-page-types.ts` | 挂点 | 提交 Cocos 页内地址时可保留加载状态 | 如上游已有对应选项则复用 |
+| `src/renderer/src/components/browser-pane/host-guest/input/use-browser-page-keyboard-shortcuts.ts` | 挂点 | 加 creatorEditorPage：焦点在宿主时，编辑器页的复制组合键不启动抓取 | 保留上游改动，重新加上参数、intent === 'copy' 的早退和 effect 依赖 |
 | `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts` | 挂点 | 同一个 Cocos 编辑器的页内文档切换保留当前加载状态 | 不改变普通浏览器导航，跟随上游加载所有权逻辑 |
 | `src/renderer/src/components/onboarding/landing/Landing.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
 | `src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts` | 挂点 | 注册 Cocos 自有的右侧终端入口 | 保留上游活动栏的过滤和排序，接回 Cocos 入口 |
@@ -101,7 +107,7 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/shared/i18n/orca-i18n-instance.ts` | 挂点 | 附加 cocosAgent 语言命名空间与静态品牌文案 hook | 保留上游翻译加载与所有原有文案 |
 | `src/shared/ui-chrome/ui-chrome-types.ts` | 枚举 | 共享侧栏标签列表接受 terminal，RPC 直接读此列表 | 只添加 terminal 枚举值 |
 
-共 56 个上游文件。由 `node config/scripts/cocos-agent/check-upstream-touch-points.mjs --write-doc` 生成，请改 `config/cocos-agent/upstream-touch-points.json`。
+共 62 个上游文件。由 `node config/scripts/cocos-agent/check-upstream-touch-points.mjs --write-doc` 生成，请改 `config/cocos-agent/upstream-touch-points.json`。
 
 自有文件中复制自上游的逻辑（上游改了来源时要对比）：
 

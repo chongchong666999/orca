@@ -92,6 +92,30 @@
       "onConflict": "保留上游 CLI 分流逻辑，仅保留 Cocos 包所需的文件名解析"
     },
     {
+      "path": "src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-shortcut-dispatch.ts",
+      "kind": "hook",
+      "change": "转发上下文加 creatorEditorPage：Cocos 编辑器页里 Creator 2.4.13 绑定的组合键（isCreatorEditorKey）留给页面，不转成 cocos-agent 的快捷键（11 行）",
+      "onConflict": "保留上游转发逻辑，在匹配快捷键前重新加上 creatorEditorPage 与 isCreatorEditorKey 的早退"
+    },
+    {
+      "path": "src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-grab-shortcuts.ts",
+      "kind": "hook",
+      "change": "加 creatorEditorPage：编辑器页的 Cmd/Ctrl+C 是 Creator 的复制，不再打开抓取页面元素",
+      "onConflict": "保留上游改动，重新加上参数和 grab 判定里的 creatorEditorPage?.() === true"
+    },
+    {
+      "path": "src/main/browser/guest-lifecycle/input/shortcuts/browser-guest-shortcut-forwarding.ts",
+      "kind": "hook",
+      "change": "把 creatorEditorPage 传进快捷键转发上下文",
+      "onConflict": "保留上游改动，重新接回 creatorEditorPage 参数和传递"
+    },
+    {
+      "path": "src/main/browser/guest-lifecycle/manager/browser-manager-bindings.ts",
+      "kind": "hook",
+      "change": "showsCreatorEditor(guest) 按 guest 当前地址判断是否为 Cocos 编辑器页，传给快捷键转发和抓取快捷键",
+      "onConflict": "保留上游绑定，重新加上 showsCreatorEditor 和两处 creatorEditorPage 传参"
+    },
+    {
       "path": "src/main/ipc/pty/spawn/spawn-options-assembly.ts",
       "kind": "hook",
       "change": "在本机 Agent 启动命令上追加当前 Cocos 编辑器的 MCP 配置",
@@ -164,6 +188,12 @@
       "onConflict": "保留上游改动，重新加上 Toolbar 常量并把标签改回 <Toolbar"
     },
     {
+      "path": "src/renderer/src/components/browser-pane/assemble-chrome/browser-page-pane.tsx",
+      "kind": "hook",
+      "change": "import + 把 isCocosEditorPageUrl(当前地址) 作为 creatorEditorPage 传给页面快捷键 hook",
+      "onConflict": "保留上游改动，重新加上 import 和 creatorEditorPage 传参"
+    },
+    {
       "path": "src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx",
       "kind": "hook",
       "change": "import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住，灰屏带上标签以便久不消失时提供重新打开（24 行）",
@@ -174,6 +204,12 @@
       "kind": "hook",
       "change": "提交 Cocos 页内地址时可保留加载状态",
       "onConflict": "如上游已有对应选项则复用"
+    },
+    {
+      "path": "src/renderer/src/components/browser-pane/host-guest/input/use-browser-page-keyboard-shortcuts.ts",
+      "kind": "hook",
+      "change": "加 creatorEditorPage：焦点在宿主时，编辑器页的复制组合键不启动抓取",
+      "onConflict": "保留上游改动，重新加上参数、intent === 'copy' 的早退和 effect 依赖"
     },
     {
       "path": "src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts",
