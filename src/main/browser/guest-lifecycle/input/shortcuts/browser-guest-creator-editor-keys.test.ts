@@ -1,3 +1,12 @@
+import { EventEmitter } from 'node:events'
+import {
+  BROWSER_INPUT_GUARD,
+  BROWSER_INPUT_GUARD_ACK
+} from '../../../../../shared/browser/element-grab/browser-input-guard'
+import {
+  GRAB_CHORD_POLICY,
+  GRAB_CHORD_REPORT
+} from '../../../../../shared/browser/element-grab/browser-grab-native-keys'
 import { describe, expect, it, vi } from 'vitest'
 import {
   forwardGuestShortcutInput,
@@ -145,37 +154,56 @@ describe('Cocos Creator editor tabs keep Creator chords', () => {
     })
   })
 
-  it('never starts the grab picker from Copy in an editor tab', async () => {
-    const run = async (creatorEditorPage: boolean) => {
-      let handler: ((event: Electron.Event, input: Electron.Input) => void) | undefined
-      const guest = {
-        on: (name: string, listener: typeof handler) => {
-          if (name === 'before-input-event') {
-            handler = listener
-          }
-        },
-        off: () => {},
-        executeJavaScript: async () => true
+  it.each([true, false])('reserves Copy for Creator when editorPage=%s', async (editorPage) => {
+    type Policy = { token: string; revision: number; enabled: boolean }
+    const published = Promise.withResolvers<Policy>()
+    const events = new EventEmitter()
+    const frame = {
+      send(channel: string, payload: unknown) {
+        if (channel === BROWSER_INPUT_GUARD) {
+          queueMicrotask(() =>
+            events.emit('ipc-message', { senderFrame: frame }, BROWSER_INPUT_GUARD_ACK, payload)
+          )
+        }
       }
-      const send = vi.fn()
-      setupGrabShortcutForwarding({
-        browserTabId: 'editor',
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only uses these members.
-        guest: guest as unknown as Electron.WebContents,
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only uses send.
-        resolveRenderer: () => ({ send }) as unknown as Electron.WebContents,
-        hasActiveGrabOp: () => false,
-        creatorEditorPage: () => creatorEditorPage
-      })
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler only calls preventDefault.
-      const event = { preventDefault: vi.fn() } as unknown as Electron.Event
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handler reads the chord's fields only.
-      const copy = chord('CmdOrCtrl+C', 'darwin') as unknown as Electron.Input
-      withPlatform('darwin', () => handler?.(event, copy))
-      await new Promise((resolve) => setTimeout(resolve, 0))
-      return send.mock.calls.map(([channel]) => channel)
     }
-    expect(await run(true)).toEqual([])
-    expect(await run(false)).toEqual(['browser:grabModeToggle'])
+    const guest = Object.assign(events, {
+      id: editorPage ? 87 : 88,
+      mainFrame: frame,
+      isDestroyed: () => false,
+      send(channel: string, policy: Policy) {
+        if (channel === GRAB_CHORD_POLICY) {
+          published.resolve(policy)
+        }
+      }
+    })
+    const renderer = { send: vi.fn(), isDestroyed: () => false }
+    const stop = setupGrabShortcutForwarding({
+      browserTabId: 'editor',
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: this guest implements the chord and guard IPC exchange.
+      guest: guest as unknown as Electron.WebContents,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: delivery uses send and isDestroyed.
+      resolveRenderer: () => renderer as unknown as Electron.WebContents,
+      hasActiveGrabOp: () => false,
+      creatorEditorPage: () => editorPage
+    })
+    try {
+      const policy = await published.promise
+      expect(policy.enabled).toBe(!editorPage)
+      const report = (data: Record<string, unknown>) =>
+        events.emit('ipc-message', { senderFrame: frame }, GRAB_CHORD_REPORT, {
+          ...policy,
+          ...data
+        })
+      report({ ready: true })
+      report({ input: chord('CmdOrCtrl+C', process.platform) })
+      if (editorPage) {
+        expect(renderer.send).not.toHaveBeenCalled()
+      } else {
+        expect(renderer.send).toHaveBeenCalledWith('browser:grabModeToggle', 'editor', 'copy')
+      }
+    } finally {
+      stop()
+    }
   })
 })

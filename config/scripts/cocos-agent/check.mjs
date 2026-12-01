@@ -18,9 +18,9 @@ const hooks = [
   ['src/main/startup/main-process-ipc-bootstrap.ts', 'registerCocosAgentIpc()'],
   ['src/main/ipc/pty/host-env/assembly.ts', 'prependBundledA5CommandsToChildPath(baseEnv'],
   ['src/preload/index.ts', "import './cocos-agent-preload'"],
-  [`${renderer}/tab-bar/strip/tab-bar-surface.tsx`, '<CocosEditorMenuItems'],
+  [`${renderer}/tab-bar/create-menu/TabBarNewTabMenuContent.tsx`, '<CocosEditorMenuItems'],
   [
-    `${renderer}/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts`,
+    `${renderer}/right-sidebar/activity-bar/right-sidebar-default-activity-items.ts`,
     'cocosSidebarActivityItems()'
   ],
   [`${renderer}/right-sidebar/right-sidebar-panel-content.tsx`, '<SidebarTerminalPanel'],

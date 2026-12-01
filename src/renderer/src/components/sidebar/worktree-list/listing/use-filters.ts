@@ -1,16 +1,22 @@
 import { useCallback } from 'react'
+import { isWorktreeListingDecidedByDefaultBranchHide } from './worktree-filter-visibility'
+import { showDefaultBranchForReveal } from '../../workspace-visibility/default-branch-visibility-actions'
 import { useAppStore } from '@/store'
 import {
-  clearSidebarFilters,
   selectSidebarFilterState,
   sidebarHasActiveFilters,
+  sidebarHidesWorkspaces,
   sidebarWorkspaceRowFilters
 } from '../controls/sidebar-filter-actions'
-import { useShallow } from 'zustand/react/shallow'
+import { clearSidebarFiltersKeepingActiveRow } from '../controls/sleeping-workspaces-visibility'
 import type { AppState } from '@/store/types'
+import {
+  readRuntimeStatuses,
+  type RuntimeStatuses
+} from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import {
-  activeWorkspaceRowFilterKeys,
+  hidingWorkspaceRowKeys,
   type WorkspaceRowFilters
 } from '../../../../../../shared/workspace-view/workspace-row-filters'
 import { resolveVisibleWorkspaceHostIds } from '../../../../../../shared/workspace-view/workspace-host-visibility'
@@ -24,7 +30,6 @@ import {
 import {
   isAutomationGeneratedWorkspace,
   isCliCreatedWorkspace,
-  isDefaultBranchWorkspace,
   isDetachedHeadWorkspace
 } from '../../../../../../shared/worktree/visibility/workspace-kinds'
 import { getFolderWorkspaceExecutionHostIdForRows } from '../../../../../../shared/sidebar-list/hosts/host-filtering'
@@ -39,6 +44,7 @@ export type SidebarWorktreeFilters = ReturnType<typeof useSidebarWorktreeFilters
 
 type RevealContext = {
   state: AppState
+  statuses: RuntimeStatuses
   worktree: Worktree
   repo: Repo | undefined
   targetHostId: ExecutionHostId
@@ -60,9 +66,10 @@ const REVEAL_WORKSPACE: Record<keyof WorkspaceRowFilters, (context: RevealContex
       state.setVisibleWorkspaceHostIds([...shown, targetHostId])
     }
   },
-  hideDefaultBranchWorkspace: ({ state, worktree, repo }) => {
-    if (isDefaultBranchWorkspace(worktree, repo)) {
-      state.setHideDefaultBranchWorkspace(false)
+  // Runs last (preferences follow filters), so the check sees the filters lifted above.
+  hideDefaultBranchWorkspace: ({ worktree }) => {
+    if (isWorktreeListingDecidedByDefaultBranchHide(worktree)) {
+      showDefaultBranchForReveal()
     }
   },
   hideAutomationGeneratedWorkspaces: ({ state, worktree }) => {
@@ -80,11 +87,8 @@ const REVEAL_WORKSPACE: Record<keyof WorkspaceRowFilters, (context: RevealContex
       state.setHideDetachedHeadWorkspaces(false)
     }
   },
-  hideWorkspacesFromOtherDevices: ({ state, worktree }) => {
-    const pairedDeviceIds = getPairedDeviceIdsByEnvironment(
-      state.runtimeEnvironments,
-      state.runtimeStatusByEnvironmentId
-    )
+  hideWorkspacesFromOtherDevices: ({ state, statuses, worktree }) => {
+    const pairedDeviceIds = getPairedDeviceIdsByEnvironment(state.runtimeEnvironments, statuses)
     if (isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIds)) {
       state.setHideWorkspacesFromOtherDevices(false)
     }
@@ -119,31 +123,28 @@ function getRevealTargetHostId(state: AppState, worktree: Worktree, repo: Repo |
 }
 
 export function useSidebarWorktreeFilters() {
-  const filterState = useAppStore(useShallow(selectSidebarFilterState))
+  const filterState = useAppStore(selectSidebarFilterState)
 
   const revealWorkspaceFilters = useCallback((worktree: Worktree) => {
     const state = useAppStore.getState()
     const repo = state.repos.find((candidate) => candidate.id === worktree.repoId)
     const context = {
       state,
+      statuses: readRuntimeStatuses(),
       worktree,
       repo,
       targetHostId: getRevealTargetHostId(state, worktree, repo)
     }
-    for (const key of activeWorkspaceRowFilterKeys(sidebarWorkspaceRowFilters(state))) {
+    for (const key of hidingWorkspaceRowKeys(sidebarWorkspaceRowFilters(state))) {
       REVEAL_WORKSPACE[key](context)
     }
   }, [])
 
-  const clearFilters = useCallback(
-    () => clearSidebarFilters(filterState, useAppStore.getState()),
-    [filterState]
-  )
-
   return {
     filterState,
     hasFilters: sidebarHasActiveFilters(filterState),
-    clearFilters,
+    hidesWorkspaces: sidebarHidesWorkspaces(filterState),
+    clearFilters: clearSidebarFiltersKeepingActiveRow,
     revealWorkspaceFilters
   }
 }

@@ -1,7 +1,7 @@
 {
   "upstream": "https://github.com/stablyai/orca",
-  "upstreamSha": "880b55e0552dfa1591621e9937e8f036eafb302a",
-  "upstreamRef": "cocos-agent/main (mirror of stablyai/orca main fetched on 2026-11-19)",
-  "mergedInto": "codex/cocos-dev-main-sync",
-  "cocosPackage": "5.0.20 darwin-arm64; 5.0.13 win32-x64"
+  "upstreamSha": "d6c82e38501dfd1f18304f76c11648be9b031507",
+  "upstreamRef": "stablyai/orca main",
+  "mergedInto": "dev/0.1.4",
+  "cocosPackage": "5.0.59 darwin-arm64"
 }

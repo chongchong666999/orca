@@ -7,16 +7,20 @@ import { CliSection } from '../cli/install/CliSection'
 import { CocosToolchainSettings } from '../../../cocos-agent/settings/CocosToolchainSection'
 import { GeneralEditorSettingsSection } from '../editor/GeneralEditorSettingsSection'
 import { GeneralAutoSaveSetting } from '../editor/GeneralAutoSaveSetting'
-import { GeneralSupportSection } from './GeneralSupportSection'
+import { GeneralSupportStarAction } from './GeneralSupportSection'
 import { GeneralUpdateSettingsSection } from '../updates/GeneralUpdateSettingsSection'
-import { GeneralWorkspaceSettingsSection } from './GeneralWorkspaceSettingsSection'
+import {
+  GeneralWorkspaceSettingsSection,
+  useNestWorkspacesSetting
+} from './GeneralWorkspaceSettingsSection'
+import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import {
   getGeneralCliSearchEntries,
   getGeneralNavigationSearchEntries,
-  getGeneralUpdateSearchEntries
+  getGeneralUpdatesCardSearchEntries
 } from './general-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
-import { getGeneralSupportSearchEntries } from './general-support-search'
 import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general-project-runtime-search'
 import { RecentTabOrderControl } from '../appearance/RecentTabOrderControl'
 import { matchesSettingsSearch, type SettingsSearchEntry } from '../search/settings-search'
@@ -71,6 +75,8 @@ type GeneralPaneProps = {
   wslCapabilitiesLoading?: boolean
   subPage?: GeneralSubPage | null
   onSelectSubPage: (page: GeneralSubPage, sectionId?: string) => void
+  /** The host whose workspace creates read Folder per project. */
+  hostScope?: SettingsHostScope
 }
 
 export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
@@ -78,11 +84,7 @@ export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const refreshRemoteUpdates = useAppStore((state) => state.refreshRemoteServerUpdates)
   const remoteUpdatesRequested = useRef(false)
   const showAbout =
-    !props.subPage &&
-    matchesSettingsSearch(query, [
-      ...getGeneralUpdateSearchEntries(),
-      ...getGeneralSupportSearchEntries()
-    ])
+    !props.subPage && matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   useEffect(() => {
     if (showAbout && !remoteUpdatesRequested.current) {
       remoteUpdatesRequested.current = true
@@ -145,19 +147,18 @@ function GeneralRootSettings({
   wslSupportedPlatform,
   wslAvailable,
   wslCapabilitiesLoading,
-  wslDistros = EMPTY_WSL_DISTROS
+  wslDistros = EMPTY_WSL_DISTROS,
+  hostScope = LOCAL_SETTINGS_HOST_SCOPE
 }: GeneralPaneProps & { query: string; showNavigation: boolean }): React.JSX.Element {
   const t = useTranslate()
+  const nestWorkspaces = useNestWorkspacesSetting(hostScope, settings, updateSettings)
   const tabsEntries = getGeneralNavigationSearchEntries()
   const runtimeEntries = getGeneralProjectRuntimeSearchEntries()
   const showRuntime = shouldShowProjectRuntimeSection(wslSupportedPlatform, query, runtimeEntries)
   const autoSaveEntries = getGeneralEditorSearchDescriptors()
     .filter((descriptor) => descriptor.page === null)
     .map(({ entry }) => entry)
-  const aboutMatches = matchesSettingsSearch(query, [
-    ...getGeneralUpdateSearchEntries(),
-    ...getGeneralSupportSearchEntries()
-  ])
+  const aboutMatches = matchesSettingsSearch(query, getGeneralUpdatesCardSearchEntries())
   const worktreeDefaults = settings.worktreeVisibilityDefaults
   const visibilitySummary =
     Object.keys(worktreeDefaults?.sourcePreferences?.builtIn ?? {}).length ||
@@ -220,9 +221,11 @@ function GeneralRootSettings({
                 title={getGeneralSubPageTitle('folder', t)}
                 description={settings.workspaceDir}
                 value={
-                  settings.nestWorkspaces
-                    ? t('settings.general.folder.perProject', 'Folder per project')
-                    : t('settings.general.folder.oneFolder', 'One folder')
+                  nestWorkspaces.setting.state !== 'ready'
+                    ? undefined
+                    : nestWorkspaces.setting.value
+                      ? t('settings.general.folder.perProject', 'Folder per project')
+                      : t('settings.general.folder.oneFolder', 'One folder')
                 }
                 onClick={() => onSelectSubPage('folder')}
               />
@@ -295,9 +298,7 @@ function GeneralRootSettings({
       ) : null}
       {desktopProduct ? <CocosToolchainSettings query={query} /> : null}
       {aboutMatches ? (
-        <GeneralUpdateSettingsSection>
-          <GeneralSupportSection hasPrecedingSections={false} inline />
-        </GeneralUpdateSettingsSection>
+        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
       ) : null}
     </>
   )

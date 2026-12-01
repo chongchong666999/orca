@@ -1,4 +1,4 @@
-import { startBrowserSplitPageServer } from './browser/input-navigation/browser-split-page-server'
+import { createServer } from 'node:http'
 import { expect } from '@stablyai/playwright-test'
 import { test } from './desktop/electron-fixtures/orca-app'
 import { waitForActiveWorktree, waitForSessionReady } from './desktop/renderer-probes/store'
@@ -12,9 +12,20 @@ test('the Cocos editor stays flush with the left sidebar as it narrows', async (
   await electronApp.evaluate(({ BrowserWindow }) =>
     BrowserWindow.getAllWindows()[0].setSize(1440, 900)
   )
-  const server = await startBrowserSplitPageServer()
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Type': 'text/html' })
+    response.end('<title>Creator</title>')
+  })
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', resolve)
+  })
   try {
-    const url = new URL('/?cocos-agent=editor&token=fixture', server.pageUrl('editor', 1))
+    const address = server.address()
+    if (!address || typeof address === 'string') {
+      throw new Error('Expected a loopback TCP port')
+    }
+    const url = new URL('/?cocos-agent=editor&token=fixture', `http://127.0.0.1:${address.port}`)
     const editorId = await page.evaluate(
       async ({ worktreeId, url }) => {
         const state = window.__store!.getState()
@@ -80,6 +91,6 @@ test('the Cocos editor stays flush with the left sidebar as it narrows', async (
     await expectAligned(220)
     await expectControlsAligned()
   } finally {
-    await server.close()
+    await server[Symbol.asyncDispose]()
   }
 })

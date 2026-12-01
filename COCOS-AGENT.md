@@ -46,9 +46,8 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | --- | --- | --- | --- |
 | `.gitignore` | 挂点 | 忽略本地 Cocos 索引，并允许跟踪 Cocos 文档 | 保留上游规则，重新加入 Cocos 的忽略和文档例外 |
 | `config/nsis/orca-installer-hooks.nsh` | 挂点 | 卸载时移除 cocos-agent 的 a5-game-context 命令目录（resources\a5-game-context-bin）的用户 PATH 条目，共 2 行追加 | 保留上游改动，重新追加这两行 |
-| `config/packaged-runtime-node-modules.cjs` | 待回馈上游 | 打包时兼容 node: 内置模块的解析结果 | 优先采用上游对内置模块的识别逻辑 |
-| `config/scripts/desktop-distribution/runtime-verification/electron-builder-runtime-resources.test.mjs` | 待回馈上游 | 验证 node: 内置模块不被当作外部依赖 | 随对应的上游打包修复一起更新 |
 | `config/scripts/development/setup/install-dev-cli.mjs` | 挂点 | Cocos 打包可跳过全局开发 CLI 安装 | 优先使用上游的跳过选项 |
+| `config/tsconfig.tc.web.json` | 挂点 | Web 类型检查覆盖 Cocos preload 与编辑器恢复测试引用的主进程文件 | 沿用上游显式 include，仅补回 Cocos 的依赖闭包 |
 | `electron.vite.config.ts` | 挂点 | 注册 Cocos 桌面构建的产品配置、图标和窗口标题 | 在主进程和渲染进程的插件列表接回构建 hook |
 | `native/windows-cli-launcher/src/main.rs` | 挂点 | CLI 支持 Cocos 打包后的应用可执行文件名 | 保留上游的 Windows 启动逻辑，复用上游提供的可执行文件解析 |
 | `package.json` | 挂点 | 新增 cocos:check 脚本（1 行） | 保留上游 scripts，重新加上 cocos:check 这一行 |
@@ -64,29 +63,30 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 | `src/main/startup/gpu-recovery/gpu-lifecycle.ts` | 挂点 | 关于窗口显示 Cocos Agent 的独立版本 | 保留上游窗口字段，只包装显示版本 |
 | `src/main/startup/main-process-ipc-bootstrap.ts` | 挂点 | import + registerCocosAgentIpc()（2 行） | 保留上游改动，重新加上这 2 行 |
 | `src/main/startup/main-process-preflight.ts` | 挂点 | 识别 Cocos 安装包的启动程序，保留它的应用身份 | 保留上游初始化和用户数据逻辑，仅包装最终身份值 |
-| `src/main/startup/main-window/main-window-actions.ts` | 待回馈上游 | 后台启动时仅记录渲染失败，不弹出原生恢复框 | 沿用上游恢复流程和后台启动策略 |
+| `src/main/startup/main-window/main-window-renderer-recovery-prompt.ts` | 待回馈上游 | 后台启动时仅记录渲染失败，不弹出原生恢复框 | 沿用上游恢复流程和后台启动策略 |
 | `src/main/updater/updater-service.ts` | 挂点 | 独立 Cocos 安装包隔离 Orca 更新源，其他启动沿用 Orca 更新行为 | 保留上游更新服务，只接回打包判断 |
 | `src/preload/index.ts` | 挂点 | import './cocos-agent-preload'（1 行） | 保留上游改动，重新加上这 1 行 |
 | `src/renderer/src/app-shell/chrome/TitlebarLeftControls.tsx` | 品牌 | 较长的 Cocos Agent 名称随窄侧栏收缩，保留导航按钮的空间 | 保留上游标题栏，将窄屏收缩规则接回标题和历史按钮 |
 | `src/renderer/src/app-shell/startup/use-onboarding-and-feature-tips.ts` | 挂点 | Cocos 桌面跳过上游 CLI 安装引导 | 仅在 Cocos 产品构建中跳过这条引导 |
 | `src/renderer/src/assets/main.css` | 品牌 | 标题区跟随侧栏宽度，产品名过窄时省略 | 沿用上游布局和样式 token，保留标题收缩 |
+| `src/renderer/src/components/browser-pane/annotate/palette/use-browser-page-annotate-tools.ts` | 挂点 | 将 Creator 页面状态传给抓取快捷键 | 保留调色板行为并传递 creatorEditorPage |
+| `src/renderer/src/components/browser-pane/annotate/use-browser-grab-shortcuts.ts` | 挂点 | 加 creatorEditorPage：焦点在宿主时，编辑器页的复制组合键不启动抓取 | 保留上游改动，重新加上参数、intent === 'copy' 的早退和 effect 依赖 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-chrome-header.tsx` | 挂点 | import + const Toolbar 组件替换：Cocos 编辑器页不渲染浏览器工具栏（4 行） | 保留上游改动，重新加上 Toolbar 常量并把标签改回 <Toolbar |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-page-pane.tsx` | 挂点 | import + 把 isCocosEditorPageUrl(当前地址) 作为 creatorEditorPage 传给页面快捷键 hook | 保留上游改动，重新加上 import 和 creatorEditorPage 传参 |
 | `src/renderer/src/components/browser-pane/assemble-chrome/browser-workspace-pane.tsx` | 挂点 | import + useCocosEditorTabView/useCocosEditorCover：编辑器启动中显示 Creator 灰屏、暂停或未运行时显示恢复视图、页面加载完成前用灰屏盖住，灰屏带上标签以便久不消失时提供重新打开（24 行） | 保留上游改动，重新加上两个 hook、两处早退和末尾的覆盖层 |
 | `src/renderer/src/components/browser-pane/describe-page/browser-page-types.ts` | 挂点 | 提交 Cocos 页内地址时可保留加载状态 | 如上游已有对应选项则复用 |
-| `src/renderer/src/components/browser-pane/host-guest/input/use-browser-page-keyboard-shortcuts.ts` | 挂点 | 加 creatorEditorPage：焦点在宿主时，编辑器页的复制组合键不启动抓取 | 保留上游改动，重新加上参数、intent === 'copy' 的早退和 effect 依赖 |
 | `src/renderer/src/components/browser-pane/host-guest/lifecycle/browser-page-webview-navigation-handlers.ts` | 挂点 | 同一个 Cocos 编辑器的页内文档切换保留当前加载状态 | 不改变普通浏览器导航，跟随上游加载所有权逻辑 |
 | `src/renderer/src/components/onboarding/landing/Landing.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
-| `src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts` | 挂点 | 注册 Cocos 自有的右侧终端入口 | 保留上游活动栏的过滤和排序，接回 Cocos 入口 |
+| `src/renderer/src/components/right-sidebar/activity-bar/right-sidebar-default-activity-items.ts` | 挂点 | 注册 Cocos 自有的右侧终端入口 | 保留上游活动栏的过滤和排序，接回 Cocos 入口 |
 | `src/renderer/src/components/right-sidebar/right-sidebar-panel-content.tsx` | 挂点 | lazy import + effectiveTab === 'terminal' 渲染 SidebarTerminalPanel（2 行） | 保留上游改动，重新加上这 2 行 |
 | `src/renderer/src/components/settings/general/GeneralPane.tsx` | 挂点 | Cocos 桌面不展示上游 CLI 安装项，在同一位置渲染 Cocos 命令行工具分区（1 行 + 1 个 import） | 保留上游设置结构，按 Cocos 产品构建隐藏 CliSection，并在其后接回 CocosToolchainSettings |
 | `src/renderer/src/components/settings/general/GeneralSupportSection.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
+| `src/renderer/src/components/sidebar/chrome/HelpMenuItems.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
 | `src/renderer/src/components/sidebar/chrome/SidebarNav.tsx` | 挂点 | 挂载 Cocos Creator 入口 | 保留上游导航结构，在其中接回组件 |
-| `src/renderer/src/components/sidebar/chrome/SidebarSettingsHelpMenu.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
 | `src/renderer/src/components/star-nag/StarNagCard.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
 | `src/renderer/src/components/star-nag/StarNagToastHost.tsx` | 挂点 | GitHub 入口读取产品仓库地址 | 沿用上游交互流程，将仓库来源接到共享产品配置 |
+| `src/renderer/src/components/tab-bar/create-menu/TabBarNewTabMenuContent.tsx` | 挂点 | 挂载自有的 Cocos Creator 打开、跳转和停止菜单 | 仅在新建菜单内接回 CocosEditorMenuItems |
 | `src/renderer/src/components/tab-bar/model/use-tab-bar-item-projection.ts` | 挂点 | import + useCentralTerminalTabs：标签栏只投影中央终端（4 行） | 保留上游改动，重新加上 hook 并让 terminalMap/terminalIds 用 centralTabs |
-| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | 挂点 | 挂载自有的 Cocos Creator 打开、跳转和停止菜单 | 仅在新建菜单内接回 CocosEditorMenuItems |
 | `src/renderer/src/components/terminal-pane/mounting/TerminalOverlaySlot.tsx` | 挂点 | 复用上游终端挂载和关闭流程，将 Cocos 侧栏的可见性、焦点和布局作为参数 | 保留上游的退出原因、终端生命周期和 Activity portal |
 | `src/renderer/src/components/terminal-pane/mounting/TerminalPaneOverlayLayer.tsx` | 挂点 | import + useCentralTerminalTabs：冷停与渲染只看中央终端（4 行） | 保留上游改动，重新加上 hook 并把两处 terminalTabs 换成 centralTerminalTabs |
 | `src/renderer/src/components/terminal/tab-lifecycle/terminal-tab-bulk-actions.ts` | 挂点 | 关闭其他中央终端时略过 Cocos 侧栏终端 | 保留上游关闭路由和确认策略，只更换终端列表的来源 |
@@ -120,8 +120,15 @@ Cocos 桌面构建和打包共用 `config/cocos-agent/desktop-product.json` 的�
 
 | 原文件 | 原改动 | 退役原因 |
 | --- | --- | --- |
+| `config/packaged-runtime-node-modules.cjs` | 打包时兼容 node: 内置模块的解析结果 | 上游 config/packaged-runtime-module-references.cjs 已使用 isBuiltin 排除 node:sqlite。 |
+| `config/scripts/desktop-distribution/runtime-verification/electron-builder-runtime-resources.test.mjs` | 验证 node: 内置模块不被当作外部依赖 | 上游删除了旧测试文件。node:sqlite 打包回归用例迁入 config/scripts/cocos-agent/packaged-runtime-builtins.test.mjs。 |
 | `config/scripts/preflight/changed-checks/check-changed-selection.mjs` | 在 Orca check:changed 调用 Cocos 登记表检查 | 合并检查改用独立的 config/scripts/cocos-agent/check.mjs |
+| `src/main/startup/main-window/main-window-actions.ts` | 后台启动时仅记录渲染失败，不弹出原生恢复框 | 上游拆分后，挂点移至 src/main/startup/main-window/main-window-renderer-recovery-prompt.ts |
+| `src/renderer/src/components/browser-pane/host-guest/input/use-browser-page-keyboard-shortcuts.ts` | 加 creatorEditorPage：焦点在宿主时，编辑器页的复制组合键不启动抓取 | 上游拆分后，挂点移至 src/renderer/src/components/browser-pane/annotate/use-browser-grab-shortcuts.ts |
+| `src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts` | 注册 Cocos 自有的右侧终端入口 | 上游拆分后，挂点移至 src/renderer/src/components/right-sidebar/activity-bar/right-sidebar-default-activity-items.ts |
+| `src/renderer/src/components/sidebar/chrome/SidebarSettingsHelpMenu.tsx` | GitHub 入口读取产品仓库地址 | 上游拆分后，挂点移至 src/renderer/src/components/sidebar/chrome/HelpMenuItems.tsx |
 | `src/renderer/src/components/tab-bar/create-menu/tab-bar-static-create-menu.tsx` | 在上游图标行内加入 Cocos Creator | 改用 tab-bar-surface.tsx 的独立菜单项，避免被上游菜单自定义隐藏 |
+| `src/renderer/src/components/tab-bar/strip/tab-bar-surface.tsx` | 挂载自有的 Cocos Creator 打开、跳转和停止菜单 | 上游拆分后，挂点移至 src/renderer/src/components/tab-bar/create-menu/TabBarNewTabMenuContent.tsx |
 <!-- prettier-ignore-end -->
 
 <!-- touch-points:end -->
@@ -175,16 +182,16 @@ node config/scripts/build-cocos-agent-mac.mjs --release          # arm64 dmg、z
 
 ## 同步上游
 
-- `cocos-agent`：A5 仓库。`main` 跟随 Orca 上游，Cocos 开发在 `dev/0.1.3`。
+- `cocos-agent`：A5 仓库。`main` 跟随 Orca 上游，Cocos 开发在 `dev/0.1.4`。
 - `upstream`：`stablyai/orca`，只用来拉上游代码。
 - 基线：`config/cocos-agent/upstream-base.json` 记录上次合入的上游提交。登记表以它为基准。
 
 每轮同步：
 
 ```sh
-git fetch --no-tags cocos-agent main dev/0.1.3
-git merge-tree --write-tree --name-only cocos-agent/dev/0.1.3 cocos-agent/main
-git worktree add ../orca-sync -b codex/cocos-sync cocos-agent/dev/0.1.3
+git fetch --no-tags cocos-agent main dev/0.1.4
+git merge-tree --write-tree --name-only cocos-agent/dev/0.1.4 cocos-agent/main
+git worktree add ../orca-sync -b codex/cocos-sync cocos-agent/dev/0.1.4
 git -C ../orca-sync merge --no-ff --no-commit cocos-agent/main
 ```
 
@@ -192,9 +199,9 @@ git -C ../orca-sync merge --no-ff --no-commit cocos-agent/main
 
 1. 先确认上游是重命名、删除还是替换了入口。以新文件为底，只接回登记表里实际需要的 Cocos 调用。优先保留新 Orca 的终端生命周期、工作区和自动化逻辑。
 2. 更新 `upstream-base.json` 的提交，并按实际差异更新登记表。运行 `node config/scripts/cocos-agent/check-upstream-touch-points.mjs --write-doc`。
-3. 运行 `pnpm cocos:check -- --previous cocos-agent/dev/0.1.3`。参数指向同步前的 Cocos 分支，用来发现合并时丢失的挂点。`Cocos Agent Checks` 会在开发分支 PR 上独立运行，包含隐藏 Electron 的名称、Cocos 新建标签入口与右侧终端测试。
+3. 运行 `pnpm cocos:check -- --previous cocos-agent/dev/0.1.4`。参数指向同步前的 Cocos 分支，用来发现合并时丢失的挂点。`Cocos Agent Checks` 会在开发分支 PR 上独立运行，包含隐藏 Electron 的名称、Cocos 新建标签入口与右侧终端测试。
 4. macOS 成包用 `node config/scripts/build-cocos-agent-mac.mjs`，检查应用显示名、包图标和默认 Dock 图标。已导入内置编辑器时，用下面的命令验证真实编辑器从「+」打开、重启恢复以及侧栏交互。
-5. 开 PR 合回 `dev/0.1.3`，**保留 merge 祖先，不要 squash**，否则下一轮 git 认不出已合入的上游历史。
+5. 开 PR 合回 `dev/0.1.4`，**保留 merge 祖先，不要 squash**，否则下一轮 git 认不出已合入的上游历史。
 
 ```sh
 COCOS_AGENT_DESKTOP=1 ORCA_BACKGROUND_LAUNCH=1 ORCA_SKIP_DEV_CLI_INSTALL=1 pnpm test:e2e tests/e2e/cocos-desktop-brand.spec.ts tests/e2e/cocos-editor-restart.spec.ts tests/e2e/cocos-sidebar-terminal.spec.ts --workers=1

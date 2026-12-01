@@ -46,7 +46,12 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
           resolveRendererWebContents(this.rendererWebContentsIdByTabId, tabId),
         hasActiveGrabOp: (tabId) => this.hasActiveGrabOp(tabId),
         getKeybindings: () => this.settingsResolver?.().keybindings,
-        creatorEditorPage: () => showsCreatorEditor(guest)
+        creatorEditorPage: () => showsCreatorEditor(guest),
+        isCurrentGuest: () =>
+          this.getAuthorizedGuest(
+            browserTabId,
+            this.rendererWebContentsIdByTabId.get(browserTabId) ?? -1
+          ) === guest
       })
     )
   }
@@ -69,6 +74,7 @@ export abstract class BrowserManagerBindings extends BrowserManagerGrab {
         shouldForwardDictationShortcut: () => this.shouldForwardDictationShortcut?.() ?? false,
         isMobileEmulatorEnabled: () => this.settingsResolver?.().mobileEmulatorEnabled !== false,
         getKeybindings: () => this.settingsResolver?.().keybindings,
+        getFloatingWorkspaceShortcutsActive: () => this.getFloatingWorkspaceShortcutsActive(),
         resolveWorktreeId: (tabId) => this.worktreeIdByTabId.get(tabId) ?? null,
         resolveWorkspaceId: (tabId) => this.workspaceIdByPageId.get(tabId) ?? null,
         creatorEditorPage: () => showsCreatorEditor(guest)

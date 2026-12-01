@@ -32,7 +32,7 @@ jobs:
           native-runtime: node
       # host-env: the upstream terminal env assembly that puts them on PATH.
       - name: Run the Cocos unit tests
-        run: node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/cocos-agent src/renderer/src/cocos-agent config/scripts/cocos-agent src/main/ipc/pty/host-env --maxWorkers=2
+        run: node node_modules/vitest/vitest.mjs run --config config/vitest.config.ts src/main/cocos-agent src/renderer/src/cocos-agent config/scripts/cocos-agent src/main/ipc/pty/host-env src/main/browser/guest-lifecycle/input/shortcuts --maxWorkers=2
 
   cocos_agent:
     runs-on: ubuntu-24.04
