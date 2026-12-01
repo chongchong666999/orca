@@ -30,7 +30,10 @@ export function CocosEditorStartingView({
       >
         {cocosText('editor.starting', 'Loading Cocos Creator')}
       </div>
-      <div className="mx-auto mt-4 h-[5px] w-[200px] border border-[#dce1e5] bg-black" />
+      {/* Why sliding: nothing reports how far the editor service has started; the page's own bar follows it. */}
+      <div className="mx-auto mt-4 h-[5px] w-[200px] overflow-hidden border border-[#dce1e5] bg-black">
+        <span className="block h-full w-2/5 animate-[skill-update-slide_1.35s_ease-in-out_infinite] bg-[#dce1e5] motion-reduce:w-full motion-reduce:animate-none motion-reduce:opacity-40" />
+      </div>
       {worktreeId && tabId ? (
         <CocosEditorStallNotice worktreeId={worktreeId} tabId={tabId} />
       ) : null}

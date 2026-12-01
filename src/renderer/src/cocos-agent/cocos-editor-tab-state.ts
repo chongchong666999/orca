@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { recordRendererCrashBreadcrumb } from '@/diagnostics/crash-reporting/crash-breadcrumb-recorder'
-import { editorIdentity } from './cocos-editor-page-identity'
+import { editorIdentity, isCocosEditorPageUrl } from './cocos-editor-page-identity'
+import { type CocosEditorPageShown, useCocosEditorPageWatch } from './cocos-editor-page-shown'
 import { cocosAgentApi } from './cocos-workspace-project'
 
 const suspendedTabs = new Set<string>()
@@ -119,11 +120,39 @@ export function abandonCocosEditorStarts(worktreeId: string): number {
   return abandoned
 }
 
+/** How far each browser page got to showing the editor page itself, and its address (cocos-editor-page-shown.ts). */
+const editorPagesShown = new Map<string, { state: CocosEditorPageShown; url: string }>()
+
+export function setCocosEditorPageShown(
+  pageId: string,
+  state: CocosEditorPageShown,
+  url: string
+): void {
+  const current = editorPagesShown.get(pageId)
+  if ((current?.state ?? 'unknown') === state && (current?.url ?? '') === url) {
+    return
+  }
+  if (state === 'unknown') {
+    editorPagesShown.delete(pageId)
+  } else {
+    editorPagesShown.set(pageId, { state, url })
+  }
+  notify()
+}
+
+/** Whether the page shows the editor that `identity` names: the tab's address may already name the next one. */
+function showsEditor(pageId: string | undefined, identity: string): boolean {
+  const shown = pageId === undefined ? undefined : editorPagesShown.get(pageId)
+  return shown?.state === 'shown' && editorIdentity(shown.url, true) === identity
+}
+
+type TabPage = { id?: string; url: string; loading: boolean }
+
 /** What decides an editor tab's view, for the diagnostics of a screen that stays up. */
 export function describeCocosEditorTab(
   tabId: string,
   worktreeId: string,
-  page: { url: string; loading: boolean } | null
+  page: TabPage | null
 ): Record<string, string | number | boolean> {
   const identity = page ? editorIdentity(page.url, true) : null
   return {
@@ -134,21 +163,22 @@ export function describeCocosEditorTab(
     editorPage: identity !== null,
     live: identity !== null && liveIdentities.has(identity),
     evicted: identity !== null && evictedIdentities.has(identity),
-    pageLoading: page?.loading ?? false
+    pageLoading: page?.loading ?? false,
+    pageShown: (page?.id && editorPagesShown.get(page.id)?.state) || 'unknown'
   }
 }
 
 /**
  * What an editor tab shows. `starting`: its editor is being opened, or a tab restored from an earlier session waits
- * for its first open (its address is dead until then). `loading`: its live page loads under the starting screen.
- * `stopped`/`suspended`: nothing is opening it.
+ * for its first open (its address is dead until then). `loading`: its live page loads under the starting screen,
+ * until the page shows itself. `stopped`/`suspended`: nothing is opening it.
  */
 export type CocosEditorTabView = 'page' | 'loading' | 'starting' | 'stopped' | 'suspended'
 
 export function cocosEditorTabView(
   tabId: string,
   worktreeId: string,
-  page: { url: string; loading: boolean } | null
+  page: TabPage | null
 ): CocosEditorTabView {
   const starting = startsByWorktree.has(worktreeId)
   if (suspendedTabs.has(tabId)) {
@@ -160,7 +190,9 @@ export function cocosEditorTabView(
     return 'page'
   }
   if (liveIdentities.has(identity)) {
-    return page?.loading ? 'loading' : 'page'
+    // Why: the page paints the starting screen's twin, then its own progress; waiting for every frame to load (the
+    // scene's runtime among them) kept that progress behind an empty bar.
+    return page?.loading && !showsEditor(page.id, identity) ? 'loading' : 'page'
   }
   return starting || !settledWorktrees.has(worktreeId) ? 'starting' : 'stopped'
 }
@@ -168,13 +200,25 @@ export function cocosEditorTabView(
 export function useCocosEditorTabView(
   tabId: string,
   worktreeId: string,
-  page: { url: string; loading: boolean } | null
+  page: { id: string; url: string; loading: boolean } | null
 ): CocosEditorTabView {
+  const id = page?.id ?? null
   const url = page?.url ?? null
   const loading = page?.loading ?? false
+  useCocosEditorPageWatch(
+    id,
+    url !== null && isCocosEditorPageUrl(url),
+    loading,
+    setCocosEditorPageShown
+  )
   return useSyncExternalStore(
     subscribe,
-    () => cocosEditorTabView(tabId, worktreeId, url === null ? null : { url, loading }),
+    () =>
+      cocosEditorTabView(
+        tabId,
+        worktreeId,
+        url === null || id === null ? null : { id, url, loading }
+      ),
     () => 'page'
   )
 }

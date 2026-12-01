@@ -30,7 +30,7 @@ export function describeStalledCocosEditor(
     ...describeCocosEditorTab(
       tabId,
       worktreeId,
-      page ? { url: page.url, loading: page.loading } : null
+      page ? { id: page.id, url: page.url, loading: page.loading } : null
     ),
     opening: isCocosEditorOpening(worktreeId),
     pages: pages.length,
