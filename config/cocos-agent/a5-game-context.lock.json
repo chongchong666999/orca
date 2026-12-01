@@ -1,7 +1,7 @@
 {
-  "version": "5.0.50",
+  "version": "5.0.59",
   "target": "darwin-arm64",
-  "file": "a5-game-context-5.0.50-darwin-arm64.tgz",
-  "sha256": "7dd99e37716af05bd012755248077e31a26d67b0f0b3676ca13304fb3d1dae5d",
-  "source": "Local darwin-arm64 build from a5-game-context-server bugfix/play-preview-options (a4a50a11d: 5.0.50 Play options per project, proportional aspect fit, last-edit scene)"
+  "file": "a5-game-context-5.0.59-darwin-arm64.tgz",
+  "sha256": "4a6df886ccb588c39d2a4bd37241dcd8977a5e8df8fc0f005322f804d6bc89ad",
+  "source": "Local darwin-arm64 build from a5-game-context-server main (169e06498: fix(editor): import mislabeled WPK fonts and prefabs (5.0.59))"
 }
